@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>داوودك للتدريب الإلكتروني | Dawoodak E-Learning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #F97316;
+      --primary-dark: #EA580C;
+      --primary-glow: rgba(249, 115, 22, 0.25);
+      --primary-light: #FFF7ED;
+      --primary-border: #FED7AA;
+      --gold: #F59E0B;
+      --teal: #0D9488;
+      --navy: #0F172A;
+      --navy-mid: #1E293B;
+      --submenu-bg: #273449;
+      --bg: #F4F6FB;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --success: #10B981;
+      --success-bg: #ECFDF5;
+      --danger: #EF4444;
+      --danger-bg: #FEF2F2;
+      --warning: #F59E0B;
+      --warning-bg: #FFFBEB;
+      --shadow: 0 8px 25px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    body.dark-mode {
+      --bg: #0B1120;
+      --card: #151E32;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --border: #26334D;
+      --primary-light: rgba(249, 115, 22, 0.14);
+      --primary-border: rgba(249, 115, 22, 0.35);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; transition: background 0.3s, color 0.3s; }
+    button, input, select, textarea { font-family: inherit; }
+
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 0 0 var(--primary-glow); } 50% { box-shadow: 0 0 0 10px rgba(249,115,22,0); } }
+    .animate-in { animation: fadeSlideUp 0.28s ease-out; }
+
+    /* Buttons & Badges */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 16px; border-radius: 11px; border: none; cursor: pointer;
+      font-weight: 700; font-size: 13px; transition: all 0.2s cubic-bezier(.4,0,.2,1);
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; box-shadow: 0 4px 12px var(--primary-glow); }
+    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-navy { background: linear-gradient(135deg, #0F172A, #1E293B); color: #fff; }
+    .btn-navy:hover { filter: brightness(1.15); }
+    .btn-teal { background: linear-gradient(135deg, #0D9488, #0F766E); color: #fff; }
+    .btn-outline { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-success { background: var(--success-bg); color: var(--success); }
+    .btn-success:hover { background: var(--success); color: #fff; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-warning { background: var(--warning-bg); color: #D97706; }
+    .badge-orange { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-navy { background: rgba(100,116,139,0.16); color: var(--text); }
+    .badge-teal { background: rgba(13,148,136,0.14); color: var(--teal); }
+
+    /* Login */
+    .login-wrapper {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: radial-gradient(circle at top right, #F97316 0%, transparent 35%),
+                  radial-gradient(circle at bottom left, #0D9488 0%, transparent 35%),
+                  linear-gradient(135deg, #090E1A 0%, #1E293B 60%, #431407 100%);
+    }
+    .login-card {
+      background: rgba(255,255,255,0.97); color: #0F172A; width: 100%; max-width: 470px;
+      border-radius: 24px; padding: 32px 28px; box-shadow: 0 30px 60px rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+    .brand-logo { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 20px; }
+    .brand-title { font-size: 24px; font-weight: 900; color: #0F172A; margin-top: 8px; }
+    .brand-sub { font-size: 11.5px; font-weight: 800; color: var(--primary); letter-spacing: 1.5px; }
+
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+    .form-control {
+      width: 100%; padding: 9.5px 13px; border: 1.5px solid var(--border);
+      border-radius: 11px; font-size: 13.5px; outline: none; transition: 0.2s;
+      background: var(--card); color: var(--text);
+    }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+
+    .quick-accounts { margin-top: 18px; padding-top: 16px; border-top: 1px dashed #CBD5E1; }
+    .quick-accounts p { font-size: 12px; color: #64748B; font-weight: 700; margin-bottom: 8px; text-align: center; }
+    .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .quick-btn {
+      padding: 9px 6px; border-radius: 11px; border: 1px solid #E2E8F0; background: #F8FAFC;
+      cursor: pointer; font-size: 11.5px; font-weight: 700; color: #0F172A; transition: 0.2s; text-align: center;
+    }
+    .quick-btn:hover { border-color: var(--primary); background: #FFF7ED; color: #EA580C; transform: translateY(-2px); }
+
+    /* Shell & Sidebar */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 295px; background: var(--card); border-left: 1px solid var(--border);
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 50;
+      display: flex; flex-direction: column; transition: transform 0.3s ease, background 0.3s;
+    }
+    .sidebar-header {
+      padding: 15px 14px 10px; border-bottom: 1px solid var(--border); position: relative; text-align: center;
+    }
+    .sidebar-close {
+      display: none; position: absolute; left: 12px; top: 12px; width: 32px; height: 32px;
+      border-radius: 9px; background: var(--primary); color: #fff; border: none; cursor: pointer; font-weight: 800;
+    }
+    .sidebar-search { padding: 10px 12px 6px; border-bottom: 1px solid var(--border); }
+    .sidebar-search input {
+      width: 100%; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 12.5px; outline: none;
+    }
+    .sidebar-search input:focus { border-color: var(--primary); }
+
+    .sidebar-menu { flex: 1; overflow-y: auto; padding: 6px 0 30px; }
+    .sidebar-menu::-webkit-scrollbar { width: 5px; }
+    .sidebar-menu::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 10px; }
+
+    .menu-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px; color: var(--text); font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.16s; border-bottom: 1px solid rgba(148,163,184,0.08);
+    }
+    .menu-item:hover { background: var(--primary-light); color: var(--primary-dark); padding-right: 20px; }
+    .menu-item.active-direct {
+      background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+      color: #fff; font-weight: 700;
+    }
+    .menu-item.expanded {
+      background: linear-gradient(90deg, #1E293B, #0F172A); color: #fff; font-weight: 700;
+      border-right: 4px solid var(--primary);
+    }
+    .menu-item-right { display: flex; align-items: center; gap: 9px; }
+    .menu-icon { width: 18px; text-align: center; font-size: 14px; }
+    .menu-arrow { font-size: 11px; transition: transform 0.25s; opacity: 0.75; }
+    .menu-item.expanded .menu-arrow { transform: rotate(180deg); color: var(--primary); opacity: 1; }
+
+    .submenu-list { background: var(--submenu-bg); display: none; }
+    .submenu-list.open { display: block; animation: fadeSlideUp 0.2s ease-out; }
+    .submenu-item {
+      padding: 8.5px 40px 8.5px 14px; font-size: 12.2px; color: #E2E8F0;
+      cursor: pointer; transition: 0.15s; border-bottom: 1px solid rgba(255,255,255,0.05);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .submenu-item:hover { background: rgba(249,115,22,0.25); color: #fff; padding-right: 44px; }
+    .submenu-item.active { background: linear-gradient(90deg, var(--primary-dark), var(--primary)); color: #fff; font-weight: 700; }
+
+    .main-area { flex: 1; margin-right: 295px; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      background: rgba(255,255,255,0.88); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); padding: 10px 22px;
+      display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 30;
+    }
+    body.dark-mode .topbar { background: rgba(21, 30, 50, 0.88); }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .topbar-tools { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .icon-pill {
+      width: 35px; height: 35px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; font-size: 15px; position: relative; transition: 0.2s;
+    }
+    .icon-pill:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-1px); }
+    .notif-dot {
+      position: absolute; top: -4px; left: -4px; background: var(--primary); color: #fff;
+      font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 999px;
+    }
+
+    .hamburger {
+      display: none; background: var(--primary-light); color: var(--primary-dark);
+      border: 1px solid var(--primary-border); border-radius: 10px; padding: 7px 11px; cursor: pointer; font-weight: 800;
+    }
+    .user-chip {
+      display: flex; align-items: center; gap: 8px; background: var(--bg);
+      padding: 4px 12px 4px 6px; border-radius: 999px; border: 1px solid var(--border);
+    }
+    .avatar {
+      width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--navy));
+      color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px;
+    }
+    .content-body { padding: 20px 22px 95px; }
+
+    /* Hero & Featured Banners */
+    .hero-welcome {
+      background: linear-gradient(125deg, #0F172A 0%, #1E293B 45%, #C2410C 100%);
+      border-radius: 20px; padding: 22px 24px; color: #fff; margin-bottom: 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      box-shadow: 0 15px 35px rgba(15, 23, 42, 0.16); position: relative; overflow: hidden;
+    }
+    .featured-banners { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .banner-card {
+      border-radius: 16px; padding: 18px 20px; color: #fff; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow); transition: 0.22s;
+    }
+    .banner-card:hover { transform: translateY(-3px); filter: brightness(1.05); }
+    .banner-orange { background: linear-gradient(135deg, #F97316, #EA580C); }
+    .banner-teal { background: linear-gradient(135deg, #0D9488, #0F766E); }
+    .banner-navy { background: linear-gradient(135deg, #1E293B, #0F172A); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat-card {
+      background: var(--card); border-radius: var(--radius); padding: 16px;
+      box-shadow: var(--shadow); border: 1px solid var(--border); display: flex; flex-direction: column;
+      justify-content: space-between; transition: 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); border-color: var(--primary-border); }
+    .stat-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+    .stat-icon { width: 44px; height: 44px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .stat-val { font-size: 23px; font-weight: 900; color: var(--text); text-align: left; }
+    .stat-title { font-size: 13.5px; font-weight: 700; color: var(--text); margin-bottom: 2px; text-align: left; }
+    .stat-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 9px; border-top: 1px solid var(--border); font-size: 11.5px; color: var(--muted); }
+
+    .panel {
+      background: var(--card); border-radius: var(--radius); padding: 18px 20px;
+      box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 10px; margin-bottom: 14px; padding-bottom: 11px; border-bottom: 1px solid var(--border);
+    }
+    .panel-title { font-size: 16px; font-weight: 800; color: var(--text); }
+    .breadcrumb { font-size: 12px; color: var(--muted); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+    .breadcrumb b { color: var(--primary); }
+
+    .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 18px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 10px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { background: var(--bg); color: var(--muted); font-weight: 700; font-size: 12px; }
+    tr:hover td { background: var(--primary-light); }
+
+    .export-toolbar { display: inline-flex; border: 1px solid var(--primary-border); border-radius: 10px; overflow: hidden; margin-bottom: 12px; }
+    .export-toolbar button {
+      background: var(--card); border: none; border-left: 1px solid var(--primary-border);
+      padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 700; color: var(--text);
+    }
+    .export-toolbar button:last-child { border-left: none; }
+    .export-toolbar button:hover { background: var(--primary-light); color: var(--primary-dark); }
+
+    /* Rich Course Cards with SVG Covers */
+    .courses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+    .course-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; transition: 0.25s;
+    }
+    .course-card:hover { transform: translateY(-4px); border-color: var(--primary); }
+    .course-cover { position: relative; height: 145px; overflow: hidden; }
+    .course-cover-overlay {
+      position: absolute; inset: 0; padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+      background: linear-gradient(to top, rgba(15,23,42,0.85), rgba(15,23,42,0.1)); color: #fff;
+    }
+    .course-body { padding: 15px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+
+    /* Media Gallery */
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+    .media-item { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--bg); text-align: center; padding-bottom: 10px; }
+
+    /* Modal & AI */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--card); color: var(--text); border-radius: 20px; width: 100%; max-width: 550px; max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: 0 25px 50px rgba(0,0,0,0.3); border: 1px solid var(--border); }
+
+    .ai-fab {
+      position: fixed; left: 22px; bottom: 22px; z-index: 60; width: 56px; height: 56px; border-radius: 50%; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; font-size: 24px;
+      animation: pulseGlow 2.5s infinite; display: flex; align-items: center; justify-content: center; transition: 0.2s;
+    }
+    .ai-fab:hover { transform: scale(1.08); }
+    .ai-box {
+      position: fixed; left: 22px; bottom: 88px; z-index: 60; width: 345px; max-width: calc(100vw - 44px);
+      background: var(--card); border-radius: 18px; box-shadow: 0 20px 45px rgba(15,23,42,0.28); border: 1px solid var(--border); display: none; flex-direction: column; overflow: hidden;
+    }
+    .ai-box.open { display: flex; animation: fadeSlideUp 0.2s ease-out; }
+    .ai-header { background: linear-gradient(135deg, #0F172A, #1E293B); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 14px; }
+    .ai-messages { height: 245px; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: var(--bg); font-size: 13px; }
+    .ai-msg { padding: 8px 12px; border-radius: 12px; max-width: 85%; line-height: 1.5; }
+    .ai-msg.bot { background: var(--card); border: 1px solid var(--border); align-self: flex-start; }
+    .ai-msg.user { background: var(--primary); color: #fff; align-self: flex-end; }
+    .ai-input { display: flex; border-top: 1px solid var(--border); padding: 8px; gap: 6px; background: var(--card); }
+
+    .toast {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 200;
+      background: linear-gradient(135deg, #0F172A, #1E293B); color: #fff; padding: 10px 22px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; box-shadow: 0 12px 30px rgba(0,0,0,0.25); border: 1px solid var(--primary); display: none;
+    }
+
+    /* Confetti */
+    .confetti-piece {
+      position: fixed; width: 9px; height: 9px; z-index: 300; pointer-events: none; border-radius: 2px;
+      animation: confettiFall 1.4s ease-out forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    @media (max-width: 960px) {
+      .sidebar { transform: translateX(100%); box-shadow: -10px 0 30px rgba(0,0,0,0.2); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-close, .hamburger { display: inline-flex; align-items: center; justify-content: center; }
+      .main-area { margin-right: 0; }
+      .charts-grid { grid-template-columns: 1fr; }
+      .hero-art { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+<div id="root"></div>
+
+<div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<button id="aiFab" class="ai-fab" style="display:none;" onclick="playSound('expand');toggleAI()" title="المساعد الذكي (AI)">🤖</button>
+<div id="aiBox" class="ai-box">
+  <div class="ai-header">
+    <span>🤖 المساعد الذكي - داوودك</span>
+    <button onclick="playSound('click');toggleAI()" style="background:none;border:none;color:#fff;cursor:pointer;font-size:16px;">✕</button>
+  </div>
+  <div id="aiMessages" class="ai-messages">
+    <div class="ai-msg bot">أهلاً بك في منصة <b>داوودك للتدريب الإلكتروني</b>! اسألني عن الدورات، التفعيل، الحسابات، أو الشهادات.</div>
+  </div>
+  <div class="ai-input">
+    <input id="aiPrompt" class="form-control" placeholder="اكتب سؤالك هنا..." onkeydown="if(event.key==='Enter') sendAI()" />
+    <button class="btn btn-primary btn-sm" onclick="sendAI()">إرسال</button>
+  </div>
+</div>
+
+<script>
+// ==================== 1. WEB AUDIO SOUND ENGINE ====================
+let audioCtx = null;
+function playSound(type = 'click') {
+  if (!db?.settings?.soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+
+    if (type === 'click') {
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(620, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.045);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.055);
+    } else if (type === 'expand') {
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(640, now + 0.09);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.11);
+    } else if (type === 'success') {
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.06);
+        gain.gain.setValueAtTime(0.08, now + i * 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.18);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.06); osc.stop(now + i * 0.06 + 0.2);
+      });
+    } else if (type === 'error') {
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.linearRampToValueAtTime(150, now + 0.14);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.17);
+    }
+  } catch (e) {}
+}
+
+function launchConfetti() {
+  const colors = ['#F97316', '#F59E0B', '#0D9488', '#10B981', '#0F172A', '#FB923C'];
+  for (let i = 0; i < 36; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.top = '-10px';
+    el.style.background = colors[i % colors.length];
+    el.style.animationDuration = (0.9 + Math.random() * 0.9) + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1800);
+  }
+}
+
+// ==================== 2. DATABASE ====================
+const DB_KEY = 'dawoodak_lms_db_v3';
+
+const defaultDB = {
+  settings: {
+    platformName: 'داوودك للتدريب الإلكتروني',
+    platformEn: 'DAWOODAK E-LEARNING',
+    currency: 'ج.م',
+    primaryColor: '#F97316',
+    navyColor: '#0F172A',
+    soundEnabled: true,
+    darkMode: false,
+    zoomClientId: 'ZOOM_LIVE_882910',
+    zoomStatus: 'متصل وجاهز',
+    referralCommission: 15,
+    taxRate: 14,
+    trainerCommission: 70
+  },
+  roles: [
+    { id: 1, name: 'المدير العام (Super Admin)', usersCount: 1, perms: 'صلاحيات كاملة لكل أقسام المنصة' },
+    { id: 2, name: 'مدير أكاديمي', usersCount: 1, perms: 'إدارة الدورات، المدربين، الاختبارات والشهادات' },
+    { id: 3, name: 'مدرب (Trainer)', usersCount: 2, perms: 'إدارة دوراته، الحضور والغياب، الاستشارات' },
+    { id: 4, name: 'بائع / مسوق (Vendor)', usersCount: 1, perms: 'بيع المنتجات الرقمية ومتابعة الإحالات' },
+    { id: 5, name: 'متدرب (Trainee)', usersCount: 2, perms: 'حضور الدورات، الاختبارات، تحميل الشهادات' }
+  ],
+  users: [
+    { id: 1, name: 'أحمد داوود (المدير العام)', email: 'admin@dawoodak.com', pass: 'Admin@123', role: 'admin', phone: '01000000001', active: true, joined: '2026-11-01' },
+    { id: 2, name: 'د. محمد الشافعي', email: 'trainer@dawoodak.com', pass: 'Trainer@123', role: 'trainer', specialty: 'الذكاء الاصطناعي والبرمجة', phone: '01000000002', active: true, joined: '2026-11-05', balance: 4200 },
+    { id: 3, name: 'أ. سارة محمود', email: 'sara@dawoodak.com', pass: 'Trainer@123', role: 'trainer', specialty: 'إدارة المشاريع والتسويق', phone: '01000000003', active: true, joined: '2026-11-10', balance: 2850 },
+    { id: 4, name: 'يوسف خالد', email: 'student@dawoodak.com', pass: 'Student@123', role: 'trainee', phone: '01111111111', active: true, joined: '2026-11-18' },
+    { id: 5, name: 'مريم علي', email: 'mariam@dawoodak.com', pass: 'Student@123', role: 'trainee', phone: '01222222222', active: true, joined: '2026-11-20' },
+    { id: 6, name: 'كريم حسن (مدير تشغيل)', email: 'manager@dawoodak.com', pass: '123456', role: 'manager', phone: '01055555555', active: true, joined: '2026-11-12' },
+    { id: 7, name: 'مكتبة المعرفة (بائع)', email: 'vendor@dawoodak.com', pass: '123456', role: 'vendor', phone: '01066666666', active: true, joined: '2026-11-14' }
+  ],
+  categories: [
+    { id: 1, name: 'البرمجة والذكاء الاصطناعي', parent: 'رئيسي' },
+    { id: 2, name: 'إدارة الأعمال والاستشارات', parent: 'رئيسي' },
+    { id: 3, name: 'التسويق الرقمي', parent: 'رئيسي' },
+    { id: 4, name: 'تطوير الويب وتطبيقات الموبايل', parent: 'البرمجة والذكاء الاصطناعي' }
+  ],
+  courseLevels: ['مبتدئ', 'متوسط', 'متقدم', 'دبلومة شاملة'],
+  courses: [
+    { id: 101, title: 'احتراف تطوير المنصات التعليمية بالذكاء الاصطناعي', category: 'البرمجة والذكاء الاصطناعي', level: 'متقدم', trainerId: 2, type: 'عن بعد (Zoom)', price: 1200, hours: 24, active: true, zoomLink: 'https://zoom.us/j/99881122', enrolledIds: [4, 5], themeIdx: 0 },
+    { id: 102, title: 'إدارة المشاريع الاحترافية PMP المكثفة', category: 'إدارة الأعمال والاستشارات', level: 'متوسط', trainerId: 3, type: 'حضوري', price: 1850, hours: 35, active: true, zoomLink: '', enrolledIds: [4], themeIdx: 1 },
+    { id: 103, title: 'أساسيات التسويق الإلكتروني وبناء العلامة', category: 'التسويق الرقمي', level: 'مبتدئ', trainerId: 3, type: 'عن بعد (Zoom)', price: 750, hours: 16, active: false, zoomLink: 'https://zoom.us/j/55443322', enrolledIds: [], themeIdx: 2 },
+    { id: 104, title: 'تحليل البيانات باستخدام Python', category: 'البرمجة والذكاء الاصطناعي', level: 'متوسط', trainerId: 2, type: 'عن بعد (Zoom)', price: 1500, hours: 30, active: false, zoomLink: '', enrolledIds: [], themeIdx: 3 }
+  ],
+  attendance: [
+    { id: 1, courseId: 101, traineeName: 'يوسف خالد', date: '2026-11-20', mode: 'عن بعد', status: 'حاضر' },
+    { id: 2, courseId: 101, traineeName: 'مريم علي', date: '2026-11-20', mode: 'عن بعد', status: 'حاضر' },
+    { id: 3, courseId: 102, traineeName: 'يوسف خالد', date: '2026-11-19', mode: 'حضوري', status: 'حاضر' }
+  ],
+  coupons: [
+    { id: 1, code: 'DAWOOD20', type: 'عام', discount: 20, active: true, uses: 5 },
+    { id: 2, code: 'AI50', type: 'دورة محددة', discount: 50, active: true, uses: 2 },
+    { id: 3, code: 'VIPSTUDENT', type: 'خاص بالطلاب', discount: 15, active: true, uses: 8 }
+  ],
+  consultations: [
+    { id: 1, traineeId: 4, trainerId: 2, topic: 'استشارة تأسيس منصة تدريب خاصة', date: '2026-11-25 08:00 م', status: 'مؤكدة', fee: 300 }
+  ],
+  payments: [
+    { id: 1, traineeName: 'يوسف خالد', item: 'احتراف تطوير المنصات التعليمية', amount: 1200, method: 'إلكتروني', date: '2026-11-18', status: 'مكتمل' },
+    { id: 2, traineeName: 'مريم علي', item: 'احتراف تطوير المنصات التعليمية', amount: 1200, method: 'تحويل بنكي', date: '2026-11-20', status: 'مكتمل' },
+    { id: 3, traineeName: 'يوسف خالد', item: 'إدارة المشاريع الاحترافية PMP', amount: 1850, method: 'نقدي', date: '2026-11-19', status: 'مكتمل' },
+    { id: 4, traineeName: 'مريم علي', item: 'قسط دبلومة الإدارة', amount: 600, method: 'أقساط يدوية', date: '2026-11-20', status: 'قيد التحصيل' }
+  ],
+  certificates: [
+    { id: 'DWD-2026-881', traineeId: 4, courseId: 101, issueDate: '2026-11-20', template: 'التصميم الذهبي البرتقالي' }
+  ],
+  quizzes: [
+    { id: 1, title: 'الاختبار التقييمي الأول - الذكاء الاصطناعي', courseId: 101, questionsCount: 15, passScore: 70, avgScore: '88%', active: true }
+  ],
+  questionBank: [
+    { id: 1, group: 'الذكاء الاصطناعي', question: 'ما هو الدور الأساسي لنماذج LLM في التعليم؟', level: 'متوسط' },
+    { id: 2, group: 'إدارة المشاريع', question: 'ما هي مراحل دورة حياة المشروع في منهجية PMP؟', level: 'سهل' }
+  ],
+  products: [
+    { id: 1, name: 'حقيبة المدرب المحترف (كتاب إلكتروني PDF)', price: 250, downloads: 14, active: true },
+    { id: 2, name: 'دليل بناء الاختبارات الذكية التفاعلية', price: 180, downloads: 9, active: true }
+  ],
+  articles: [
+    { id: 1, title: 'إطلاق منصة داوودك للتدريب الإلكتروني بحلتها الجديدة', date: '2026-11-20', version: 'V1', status: 'منشور' }
+  ],
+  messages: [
+    { id: 1, sender: 'طارق نبيل', email: 'tarek@mail.com', subject: 'استفسار عن دبلومة البرمجة', date: '2026-11-20', type: 'رسائل واردة' }
+  ],
+  notes: [
+    { id: 1, text: 'مراجعة طلبات تفعيل الدورات الجديدة المعلقة من المدربين.', date: '2026-11-20' }
+  ],
+  archive: [
+    { id: 1, op: 'إنشاء دورة تدريبية', code: '200 OK', user: 'أحمد داوود', date: '2026-11-20 09:15 ص' },
+    { id: 2, op: 'تفعيل حساب مدرب', code: '200 OK', user: 'أحمد داوود', date: '2026-11-20 10:02 ص' }
+  ],
+  configStore: {}
+};
+
+let db = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || structuredClone(defaultDB);
+let sessionUserId = JSON.parse(localStorage.getItem('dawoodak_session_uid') || 'null');
+let currentParent = 'dashboard';
+let currentSub = null;
+let expandedGroup = null;
+let sidebarOpen = false;
+let sidebarScroll = 0;
+let sidebarQuery = '';
+
+function saveDB() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+function getCurrentUser() { return db.users.find(u => u.id === sessionUserId) || null; }
+function esc(str) { return String(str ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2800);
+}
+function applyThemeColors() {
+  document.documentElement.style.setProperty('--primary', db.settings.primaryColor || '#F97316');
+  document.documentElement.style.setProperty('--navy', db.settings.navyColor || '#0F172A');
+  document.body.classList.toggle('dark-mode', !!db.settings.darkMode);
+}
+
+// ==================== 3. VISUAL ARTWORKS & COVERS (SVG IMAGES) ====================
+function getLogoSVG(size = 58) {
+  return `
+  <svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+    <defs><linearGradient id="lg1" x1="0" y1="0" x2="100" y2="100"><stop offset="0%" stop-color="#F97316"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient></defs>
+    <circle cx="50" cy="50" r="45" fill="#FFF7ED" stroke="#FED7AA" stroke-width="2.5"/>
+    <circle cx="50" cy="17" r="5.5" fill="url(#lg1)"/><circle cx="73" cy="27" r="5" fill="#0D9488"/>
+    <circle cx="83" cy="50" r="5.5" fill="#0F172A"/><circle cx="73" cy="73" r="5" fill="#F97316"/>
+    <circle cx="50" cy="83" r="5.5" fill="#1E293B"/><circle cx="27" cy="73" r="5" fill="#0D9488"/>
+    <circle cx="17" cy="50" r="5.5" fill="url(#lg1)"/><circle cx="27" cy="27" r="5" fill="#0F172A"/>
+    <path d="M37 34H52C61.5 34 68 40.5 68 50C68 59.5 61.5 66 52 66H37V34Z" fill="#0F172A"/>
+    <path d="M44.5 41.5V58.5H51.5C56.8 58.5 60 55 60 50C60 45 56.8 41.5 51.5 41.5H44.5Z" fill="url(#lg1)"/>
+  </svg>`;
+}
+
+function getCourseCoverSVG(idx = 0) {
+  const palettes = [
+    ['#0F172A', '#EA580C', '#F59E0B'],
+    ['#0F172A', '#0D9488', '#F97316'],
+    ['#312E81', '#F97316', '#FBBF24'],
+    ['#1E293B', '#C2410C', '#14B8A6']
+  ];
+  const [c1, c2, c3] = palettes[idx % palettes.length];
+  return `
+  <svg viewBox="0 0 400 180" width="100%" height="100%" preserveAspectRatio="none">
+    <defs><linearGradient id="cg${idx}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <rect width="400" height="180" fill="url(#cg${idx})"/>
+    <circle cx="340" cy="35" r="55" fill="${c3}" opacity="0.22"/>
+    <circle cx="60" cy="160" r="70" fill="#ffffff" opacity="0.08"/>
+    <path d="M0 140 Q120 95 240 130 T400 105 L400 180 L0 180 Z" fill="#0F172A" opacity="0.35"/>
+    <rect x="275" y="45" width="76" height="54" rx="10" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.35)"/>
+    <polygon points="307,60 307,84 328,72" fill="#fff"/>
+  </svg>`;
+}
+
+function getHeroArtSVG() {
+  return `
+  <svg class="hero-art" width="175" height="125" viewBox="0 0 220 150" fill="none">
+    <rect x="20" y="25" width="150" height="95" rx="14" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+    <rect x="34" y="40" width="68" height="44" rx="8" fill="#F97316"/>
+    <polygon points="62,52 62,72 78,62" fill="#fff"/>
+    <rect x="112" y="42" width="45" height="8" rx="4" fill="#FED7AA"/>
+    <rect x="112" y="58" width="35" height="8" rx="4" fill="rgba(255,255,255,0.5)"/>
+    <rect x="112" y="74" width="42" height="8" rx="4" fill="#10B981"/>
+    <circle cx="176" cy="40" r="24" fill="#F59E0B"/>
+    <path d="M167 40L173 46L186 33" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="34" y="96" width="122" height="10" rx="5" fill="rgba(255,255,255,0.2)"/>
+    <rect x="34" y="96" width="82" height="10" rx="5" fill="#10B981"/>
+  </svg>`;
+}
+
+// ==================== 4. MENU TREE (ALL 35 ITEMS + 115+ SUBTABS) ====================
+const adminMenuTree = [
+  { id: 'dashboard', label: 'اللوحة الرئيسية', icon: '⊞' },
+  { id: 'users_perms', label: 'إدارة المستخدمين والصلاحيات', icon: '👥', subs: [
+    { id: 'roles', label: 'الأدوار' }, { id: 'users_list', label: 'المستخدمين' }
+  ]},
+  { id: 'trainees_grp', label: 'إدارة المتدربين', icon: '🎓', subs: [
+    { id: 'trainees_list', label: 'قائمة المتدربين' },
+    { id: 'trainees_diplomas', label: 'المتدربين المسجلين على دبلومات' },
+    { id: 'trainees_enroll', label: 'إضافة متدرب إلى الدورة' },
+    { id: 'trainees_installments', label: 'مدفوعات الأقساط اليدوية' },
+    { id: 'trainees_projects', label: 'مشاريع الطلاب' },
+    { id: 'trainees_visits', label: 'سجل الزيارة' },
+    { id: 'trainees_interested', label: 'الطلاب المهتمين بالدورات' },
+    { id: 'trainees_course_surveys', label: 'قائمة استبيانات وتقييمات الدورات' },
+    { id: 'trainees_trainer_surveys', label: 'قائمة استبيانات وتقييمات المدربين' },
+    { id: 'trainees_admission', label: 'مشهد قبول الطالب' },
+    { id: 'trainees_services', label: 'الخدمات الطلابية' },
+    { id: 'trainees_requests', label: 'طلبات المتدربين' }
+  ]},
+  { id: 'trainers_grp', label: 'إدارة المدربين', icon: '🧑‍🏫', subs: [
+    { id: 'trainers_list', label: 'إدارة المدربين' }, { id: 'trainers_payouts', label: 'مستحقات المدربين' }
+  ]},
+  { id: 'managers_grp', label: 'مدراء', icon: '👔', subs: [{ id: 'managers_list', label: 'مدراء' }] },
+  { id: 'vendors_grp', label: 'الباعة', icon: '🏪', subs: [{ id: 'vendors_list', label: 'الباعة' }] },
+  { id: 'categories_grp', label: 'التصنيفات', icon: '📑', subs: [
+    { id: 'cat_main', label: 'التصنيفات الرئيسية' }, { id: 'cat_sub', label: 'التصنيفات الفرعية' }
+  ]},
+  { id: 'courses_grp', label: 'الدورات التدريبية', icon: '📚', subs: [
+    { id: 'course_levels', label: 'مستويات الدورات التدريبية' },
+    { id: 'course_all', label: 'الدورات التدريبية' },
+    { id: 'course_active', label: 'الدورات النشطة' },
+    { id: 'course_pending', label: 'الدورات المعلقة' }
+  ]},
+  { id: 'online_grp', label: 'إدارة الدورات عن بعد', icon: '💻', subs: [
+    { id: 'online_list', label: 'قائمة الدورات عن بعد' },
+    { id: 'online_settings', label: 'إعدادات الدورة عن بعد' },
+    { id: 'online_attendance', label: 'الغياب والحضور' }
+  ]},
+  { id: 'offline_grp', label: 'دورات تدريبية حضورية', icon: '🏫', subs: [
+    { id: 'offline_list', label: 'قائمة دورات التدريب الحضوري' },
+    { id: 'offline_attendance', label: 'الغياب والحضور' }
+  ]},
+  { id: 'ai_grp', label: 'المساعد الذكي (AI)', icon: '🤖', subs: [
+    { id: 'ai_settings', label: 'إعدادات الـ AI' },
+    { id: 'ai_kb', label: 'قاعدة المعرفة' },
+    { id: 'ai_video', label: 'فيديو الدروس بالذكاء الاصطناعي' },
+    { id: 'ai_coach', label: 'مدربك الذكي الشخصي (AI COACH)' },
+    { id: 'ai_logs', label: 'سجلات المراقبة الذكية' }
+  ]},
+  { id: 'products_grp', label: 'منتجات إلكترونية', icon: '📦', subs: [{ id: 'ebooks', label: 'كتب إلكترونية' }] },
+  { id: 'quizzes_grp', label: 'إدارة الاختبارات', icon: '❓', subs: [
+    { id: 'q_groups', label: 'مجموعة الأسئلة' }, { id: 'q_bank', label: 'بنك الأسئلة' },
+    { id: 'q_list', label: 'الاختبارات' }, { id: 'q_settings', label: 'الإعدادات العامة للاختبارات' },
+    { id: 'q_internal', label: 'اختبار داخلي' }, { id: 'q_reports', label: 'تقارير الاختبارات' },
+    { id: 'q_merged_reports', label: 'التقارير المجمعة للاختبارات' }, { id: 'q_grades', label: 'تقرير الدرجات' },
+    { id: 'q_import', label: 'استيراد الأسئلة والإجابات' }, { id: 'q_analysis', label: 'تحليل الاختبارات القصيرة' },
+    { id: 'q_ai_maker', label: 'صانع الاختبارات الذكي (AI)' }
+  ]},
+  { id: 'coupons_grp', label: 'إدارة قسائم الشراء', icon: '🎁', subs: [
+    { id: 'coupons_all', label: 'قائمة القسائم' }, { id: 'coupons_general', label: 'القسائم العامة' },
+    { id: 'coupons_courses', label: 'كوبونات الدورات' }, { id: 'coupons_students', label: 'كوبونات الطلاب' }
+  ]},
+  { id: 'referral_grp', label: 'إعدادات دعوة الإحالة', icon: '🔗', subs: [
+    { id: 'ref_settings', label: 'إعدادات دعوة الإحالة' }, { id: 'ref_users', label: 'من تم دعوتهم بواسطة رمز' }
+  ]},
+  { id: 'contact_grp', label: 'إدارة التواصل', icon: '💬', subs: [{ id: 'contact_inbox', label: 'الرسائل الواردة' }] },
+  { id: 'payments_grp', label: 'إدارة المدفوعات', icon: '💳', subs: [
+    { id: 'pay_cash', label: 'المدفوعات النقدية' }, { id: 'pay_electronic', label: 'المدفوعات الإلكترونية' },
+    { id: 'pay_regular', label: 'المدفوعات العادية' }, { id: 'pay_bank', label: 'التحويلات البنكية' },
+    { id: 'pay_all', label: 'تقرير جميع المدفوعات' }, { id: 'pay_installments', label: 'مدفوعات الأقساط اليدوية' },
+    { id: 'pay_trash', label: 'المدفوعات في سلة المهملات' }, { id: 'pay_cart', label: 'تذكير عربة' }
+  ]},
+  { id: 'reports_grp', label: 'التقارير', icon: '📊', subs: [
+    { id: 'rep_admin', label: 'إيرادات الأدمن' }, { id: 'rep_trainer', label: 'إيرادات المدربين' }
+  ]},
+  { id: 'certs_grp', label: 'إدارة الشهادات', icon: '🏅', subs: [
+    { id: 'cert_all', label: 'جميع الشهادات' }, { id: 'cert_add', label: 'أضف شهادة جديدة' }, { id: 'cert_v2', label: 'مولد الشهادات V2' }
+  ]},
+  { id: 'cms_grp', label: 'إدارة محتوى الموقع الخارجي', icon: '🖥️', subs: [
+    { id: 'cms_nav', label: 'القوائم الأفقية للصفحة الرئيسية' }, { id: 'cms_home', label: 'محتوى الصفحة الرئيسية' },
+    { id: 'cms_custom', label: 'أقسام مخصصة' }, { id: 'cms_slider', label: 'محتوى شريط التمرير' },
+    { id: 'cms_header', label: 'الهيدر الخاص بالصفحات الداخلية' }, { id: 'cms_privacy', label: 'سياسة الخصوصية' },
+    { id: 'cms_testimonials', label: 'التوصيات' }, { id: 'cms_sec_set', label: 'إعدادات القسم' },
+    { id: 'cms_social', label: 'إعدادات مواقع التواصل الاجتماعي' }, { id: 'cms_about', label: 'من نحن' },
+    { id: 'cms_contact', label: 'اتصل بنا' }, { id: 'cms_pages', label: 'الصفحات' },
+    { id: 'cms_become_trainer', label: 'أصبح مدرباً معنا' }, { id: 'cms_sponsors', label: 'الجهات الراعية' },
+    { id: 'cms_footer', label: 'إعدادات الفوتر' }, { id: 'cms_auth', label: 'تسجيل الدخول وتسجيل المستخدمين' },
+    { id: 'cms_ads', label: 'إدارة المساحات الإعلانية' }, { id: 'cms_gallery', label: 'معرض الصور' }
+  ]},
+  { id: 'zoom_grp', label: 'إعدادات حساب الزوم', icon: '🎥', subs: [
+    { id: 'zoom_account', label: 'إعدادات حساب الزوم' }, { id: 'zoom_links', label: 'روابط زوم للمدربين' }
+  ]},
+  { id: 'articles_grp', label: 'الأخبار والمقالات', icon: '📰', subs: [
+    { id: 'art_v1', label: 'الأخبار والمقالات V1' }, { id: 'art_v2', label: 'الأخبار والمقالات V2' }
+  ]},
+  { id: 'trash', label: 'سلة المهملات', icon: '🗑️' },
+  { id: 'media', label: 'الوسائط', icon: '🖼️' },
+  { id: 'archive', label: 'أرشيف', icon: '🗄️' },
+  { id: 'reviews', label: 'التقييمات والتعليقات', icon: '⭐' },
+  { id: 'consult_grp', label: 'الاستشارات', icon: '🗓️', subs: [
+    { id: 'con_settings', label: 'إعدادات نظام الاستشارات' }, { id: 'con_v1', label: 'الاستشارات' },
+    { id: 'con_v2', label: 'الاستشارات V2' }, { id: 'con_experts', label: 'الخبراء والمدربين' },
+    { id: 'con_form', label: 'إعدادات نموذج التسجيل' }
+  ]},
+  { id: 'forms_grp', label: 'النماذج', icon: '📄', subs: [
+    { id: 'form_settings', label: 'إعدادات النماذج' }, { id: 'form_responses', label: 'النماذج والردود' }
+  ]},
+  { id: 'qa', label: 'الأسئلة والتعليقات', icon: '❔' },
+  { id: 'complaints', label: 'الشكاوى والمقترحات', icon: '📢' },
+  { id: 'newsletter_grp', label: 'الرسالة الإخبارية', icon: '📧', subs: [
+    { id: 'nl_settings', label: 'الإعدادات' }, { id: 'nl_mailchimp', label: 'ميلشيمب (Mailchimp)' },
+    { id: 'nl_getresp', label: 'احصل على الاستجابة (GetResponse)' }, { id: 'nl_subs', label: 'المشترك' },
+    { id: 'nl_msgs', label: 'رسائل للمشتركين' }, { id: 'nl_email_trainees', label: 'إرسال بريد للمتدربين' }
+  ]},
+  { id: 'themes_grp', label: 'إدارة الثيمات', icon: '🎨', subs: [
+    { id: 'th_fonts', label: 'خطوط الموضوع' }, { id: 'th_bg', label: 'ألوان الخلفية' }, { id: 'th_course', label: 'المظهر/ألوان الدورة المخصصة' }
+  ]},
+  { id: 'sys_grp', label: 'إعدادات النظام', icon: '⚙️', subs: [
+    { id: 'sys_general', label: 'الإعدادات العامة' }, { id: 'sys_social_login', label: 'إعداد تسجيل الدخول بوسائل التواصل' },
+    { id: 'sys_commission', label: 'إعدادات العمولة' }, { id: 'sys_tax', label: 'إعدادات الضريبة' },
+    { id: 'sys_vimeo', label: 'إعدادات VIMEO' }, { id: 'sys_gmeet', label: 'إعدادات جوجل ميت' },
+    { id: 'sys_seo', label: 'إعدادات SEO للصفحة الرئيسية' }, { id: 'sys_email_tpl', label: 'قوالب البريد الإلكتروني' },
+    { id: 'sys_sms', label: 'إعدادات الرسائل القصيرة' }, { id: 'sys_lang', label: 'إعدادات اللغة' },
+    { id: 'sys_countries', label: 'إعدادات البلدان والمدن' }, { id: 'sys_ip_block', label: 'حظر المستخدمين بـ IP' },
+    { id: 'sys_regions', label: 'مناطق زيارات المنصة' }, { id: 'sys_cookies', label: 'إعدادات الـ COOKIES' },
+    { id: 'sys_pay_track', label: 'تتبع حركة المدفوعات الإلكترونية' }, { id: 'sys_integrations', label: 'الربط والدمج' },
+    { id: 'sys_accounting', label: 'ربط مع نظام محاسبي خارجي' }
+  ]},
+  { id: 'notes', label: 'ملحوظات', icon: '🗒️' },
+  { id: 'backup', label: 'إعدادات النسخة الاحتياطية', icon: '💾' }
+];
+
+const trainerMenuTree = [
+  { id: 'dashboard', label: 'لوحة المدرب', icon: '⊞' },
+  { id: 'courses_grp', label: 'دوراتي التدريبية', icon: '📚', subs: [{ id: 'course_all', label: 'جميع دوراتي' }, { id: 'online_attendance', label: 'الغياب والحضور' }] },
+  { id: 'trainees_grp', label: 'متدربيني', icon: '🎓', subs: [{ id: 'trainees_list', label: 'قائمة المتدربين المسجلين' }] },
+  { id: 'consult_grp', label: 'الاستشارات', icon: '🗓️', subs: [{ id: 'con_v1', label: 'جدول الاستشارات' }] },
+  { id: 'quizzes_grp', label: 'الاختبارات', icon: '❓', subs: [{ id: 'q_list', label: 'إدارة الاختبارات' }] },
+  { id: 'zoom_grp', label: 'الزوم', icon: '🎥', subs: [{ id: 'zoom_links', label: 'روابط زوم' }] },
+  { id: 'reports_grp', label: 'الأرباح', icon: '📊', subs: [{ id: 'rep_trainer', label: 'إيرادات المدرب' }] }
+];
+
+const traineeMenuTree = [
+  { id: 'dashboard', label: 'بوابتي التعليمية', icon: '⊞' },
+  { id: 'catalog', label: 'تصفح الدورات المفعلة', icon: '🔥' },
+  { id: 'my_courses', label: 'دوراتي المسجلة', icon: '📚' },
+  { id: 'consult_grp', label: 'الاستشارات', icon: '🗓️', subs: [{ id: 'con_v1', label: 'حجز ومتابعة استشارة' }] },
+  { id: 'quizzes_grp', label: 'الاختبارات', icon: '❓', subs: [{ id: 'q_list', label: 'اختباراتي' }] },
+  { id: 'certs_grp', label: 'الشهادات', icon: '🏅', subs: [{ id: 'cert_all', label: 'شهاداتي المعتمدة' }] }
+];
+
+// ==================== 5. LOGIN ====================
+function renderLogin() {
+  applyThemeColors();
+  document.getElementById('aiFab').style.display = 'none';
+  document.getElementById('aiBox').classList.remove('open');
+  document.getElementById('root').innerHTML = `
+  <div class="login-wrapper">
+    <div class="login-card animate-in">
+      <div class="brand-logo">
+        ${getLogoSVG(76)}
+        <div class="brand-title">${esc(db.settings.platformName)}</div>
+        <div class="brand-sub">${esc(db.settings.platformEn)}</div>
+      </div>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group"><label>البريد الإلكتروني</label><input id="loginEmail" type="email" class="form-control" placeholder="name@dawoodak.com" required /></div>
+        <div class="form-group"><label>كلمة المرور</label><input id="loginPass" type="password" class="form-control" placeholder="••••••••" required /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;font-size:15px;">تسجيل الدخول إلى المنصة ✨</button>
+      </form>
+      <div class="quick-accounts">
+        <p>دخول سريع للتجربة الفورية حسب الصلاحية:</p>
+        <div class="quick-grid">
+          <button class="quick-btn" onclick="quickFill('admin@dawoodak.com','Admin@123')">🛡️ حساب الأدمن</button>
+          <button class="quick-btn" onclick="quickFill('trainer@dawoodak.com','Trainer@123')">🧑‍🏫 حساب مدرب</button>
+          <button class="quick-btn" onclick="quickFill('student@dawoodak.com','Student@123')">🎓 حساب متدرب</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function quickFill(e, p) { document.getElementById('loginEmail').value = e; document.getElementById('loginPass').value = p; loginWithCredentials(e, p); }
+function handleLogin(e) { e.preventDefault(); loginWithCredentials(document.getElementById('loginEmail').value.trim(), document.getElementById('loginPass').value); }
+function loginWithCredentials(email, pass) {
+  const u = db.users.find(x => x.email.toLowerCase() === email.toLowerCase() && x.pass === pass);
+  if (!u) { playSound('error'); return showToast('❌ البريد الإلكتروني أو كلمة المرور غير صحيحة'); }
+  if (!u.active) { playSound('error'); return showToast('⛔ هذا الحساب موقوف حالياً'); }
+  sessionUserId = u.id; localStorage.setItem('dawoodak_session_uid', JSON.stringify(u.id));
+  currentParent = 'dashboard'; currentSub = null; expandedGroup = null;
+  playSound('success');
+  showToast(`مرحباً بك، ${u.name}`); renderApp();
+}
+function logout() { playSound('click'); sessionUserId = null; localStorage.removeItem('dawoodak_session_uid'); renderLogin(); }
+
+// ==================== 6. APP SHELL ====================
+function renderApp() {
+  applyThemeColors();
+  const user = getCurrentUser();
+  if (!user) return renderLogin();
+
+  document.getElementById('aiFab').style.display = 'flex';
+  const tree = user.role === 'admin' ? adminMenuTree : (user.role === 'trainer' ? trainerMenuTree : traineeMenuTree);
+  const roleLabel = user.role === 'admin' ? 'مدير المنصة (إشراف كامل)' : (user.role === 'trainer' ? 'مدرب معتمد' : 'متدرب');
+
+  let activeLabel = 'اللوحة الرئيسية';
+  tree.forEach(g => {
+    if (g.id === currentParent && !currentSub) activeLabel = g.label;
+    if (g.subs) { const f = g.subs.find(s => s.id === currentSub); if (f) activeLabel = `${g.label} › ${f.label}`; }
+  });
+
+  const q = sidebarQuery.trim().toLowerCase();
+  const filteredTree = !q ? tree : tree.filter(g => g.label.toLowerCase().includes(q) || (g.subs && g.subs.some(s => s.label.toLowerCase().includes(q))));
+
+  document.getElementById('root').innerHTML = `
+  <div class="app-shell">
+    <aside class="sidebar ${sidebarOpen ? 'open' : ''}">
+      <div class="sidebar-header">
+        <button class="sidebar-close" onclick="playSound('click');toggleSidebar(false)">✕</button>
+        <div style="display:flex;flex-direction:column;align-items:center;">
+          ${getLogoSVG(54)}
+          <div style="font-size:15.5px;font-weight:900;color:var(--text);margin-top:4px;">${esc(db.settings.platformName)}</div>
+          <div style="font-size:10px;font-weight:800;color:var(--primary);letter-spacing:1.2px;">${esc(db.settings.platformEn)}</div>
+        </div>
+      </div>
+      <div class="sidebar-search">
+        <input id="sbSearch" value="${esc(sidebarQuery)}" placeholder="🔍 ابحث في القوائم والتبويبات..." oninput="filterSidebar(this.value)" />
+      </div>
+      <div class="sidebar-menu" id="sidebarScrollBox" onscroll="sidebarScroll=this.scrollTop">
+        ${filteredTree.map(g => {
+          const hasSubs = g.subs && g.subs.length;
+          const subsToRender = hasSubs && q ? g.subs.filter(s => s.label.toLowerCase().includes(q) || g.label.toLowerCase().includes(q)) : g.subs;
+          const isExpanded = expandedGroup === g.id || (q && hasSubs);
+          const isDirectActive = !hasSubs && currentParent === g.id;
+          return `
+            <div>
+              <div class="menu-item ${isExpanded ? 'expanded' : ''} ${isDirectActive ? 'active-direct' : ''}"
+                   onclick="${hasSubs ? `toggleGroup('${g.id}')` : `selectDirect('${g.id}')`}">
+                <div class="menu-item-right">
+                  <span class="menu-icon">${g.icon}</span>
+                  <span>${g.label}</span>
+                </div>
+                ${hasSubs ? `<span class="menu-arrow">▾</span>` : ''}
+              </div>
+              ${hasSubs ? `
+                <div class="submenu-list ${isExpanded ? 'open' : ''}">
+                  ${subsToRender.map(s => `
+                    <div class="submenu-item ${currentSub === s.id ? 'active' : ''}" onclick="selectSub('${g.id}','${s.id}')">
+                      <span>${s.label}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>`;
+        }).join('')}
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-right">
+          <button class="hamburger" onclick="playSound('click');toggleSidebar(true)">☰ القائمة</button>
+          <div>
+            <div style="font-size:14.5px;font-weight:800;">${esc(activeLabel)}</div>
+            <div style="font-size:11px;color:var(--muted);">${roleLabel}</div>
+          </div>
+        </div>
+        <div class="topbar-tools">
+          <button class="icon-pill" onclick="toggleSound()" title="تفعيل/كتم المؤثرات الصوتية">
+            ${db.settings.soundEnabled ? '🔊' : '🔇'}
+          </button>
+          <button class="icon-pill" onclick="toggleDarkMode()" title="الوضع الليلي / النهاري">
+            ${db.settings.darkMode ? '☀️' : '🌙'}
+          </button>
+          <button class="icon-pill" onclick="playSound('click');showNotifications()" title="الإشعارات">
+            🔔<span class="notif-dot">${db.courses.filter(c=>!c.active).length + 1}</span>
+          </button>
+          <div class="user-chip"><div class="avatar">${esc(user.name.charAt(0))}</div><div style="font-size:12px;font-weight:700;">${esc(user.name)}</div></div>
+          <button class="btn btn-outline btn-sm" onclick="logout()">خروج</button>
+        </div>
+      </header>
+      <div class="content-body animate-in">
+        <div class="breadcrumb"><span>اللوحة الرئيسية</span> <span>|</span> <b>${esc(activeLabel)}</b></div>
+        ${renderRoute(user, activeLabel)}
+      </div>
+    </main>
+  </div>`;
+
+  const sb = document.getElementById('sidebarScrollBox');
+  if (sb) sb.scrollTop = sidebarScroll;
+  const si = document.getElementById('sbSearch');
+  if (si && document.activeElement?.id === 'sbSearch') { si.focus(); si.setSelectionRange(si.value.length, si.value.length); }
+}
+
+function filterSidebar(val) { sidebarQuery = val; renderApp(); document.getElementById('sbSearch')?.focus(); }
+function toggleSound() { db.settings.soundEnabled = !db.settings.soundEnabled; saveDB(); if(db.settings.soundEnabled) playSound('success'); showToast(db.settings.soundEnabled ? '🔊 تم تفعيل أصوات الواجهة' : '🔇 تم كتم الصوت'); renderApp(); }
+function toggleDarkMode() { playSound('click'); db.settings.darkMode = !db.settings.darkMode; saveDB(); renderApp(); }
+function showNotifications() {
+  openModal(`<h3 style="margin-bottom:12px;">🔔 إشعارات المنصة</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="padding:12px;border-radius:12px;background:var(--primary-light);border:1px solid var(--primary-border);"><b>📌 دورات بانتظار التفعيل:</b> لديك ${db.courses.filter(c=>!c.active).length} دورات غير مفعلة حالياً.</div>
+      <div style="padding:12px;border-radius:12px;background:var(--success-bg);border:1px solid #A7F3D0;color:#065F46;"><b>🎉 ترحيب:</b> منصة داوودك للتدريب الإلكتروني جاهزة للعمل.</div>
+    </div>`);
+}
+function toggleSidebar(s) { sidebarOpen = s; renderApp(); }
+function toggleGroup(gid) { playSound('expand'); expandedGroup = expandedGroup === gid ? null : gid; renderApp(); }
+function selectDirect(id) { playSound('click'); currentParent = id; currentSub = null; sidebarOpen = false; renderApp(); }
+function selectSub(gid, sid) { playSound('click'); currentParent = gid; currentSub = sid; expandedGroup = gid; sidebarOpen = false; renderApp(); }
+
+// ==================== 7. ROUTER ====================
+function renderRoute(user, activeLabel) {
+  const key = currentSub || currentParent;
+  if (key === 'dashboard') return renderDashboard(user);
+  if (key === 'catalog') return renderTraineeCatalog(user);
+  if (key === 'my_courses') return renderTraineeMyCourses(user);
+  if (key === 'roles') return renderRoles();
+  if (['users_list','trainees_list','trainers_list','managers_list','vendors_list'].includes(key)) {
+    const map = { users_list:'all', trainees_list:'trainee', trainers_list:'trainer', managers_list:'manager', vendors_list:'vendor' };
+    return renderUsersManager(user, map[key], activeLabel);
+  }
+  if (key === 'trainers_payouts') return renderTrainerPayouts();
+  if (key === 'trainees_enroll') return renderEnrollStudentPage();
+  if (['trainees_diplomas','trainees_projects','trainees_visits','trainees_interested','trainees_course_surveys','trainees_trainer_surveys','trainees_admission','trainees_services','trainees_requests'].includes(key)) return renderTraineeSubModule(key, activeLabel);
+  if (['cat_main','cat_sub'].includes(key)) return renderCategories(key);
+  if (key === 'course_levels') return renderCourseLevels();
+  if (['course_all','course_active','course_pending','online_list','offline_list'].includes(key)) return renderCoursesManager(user, key, activeLabel);
+  if (['online_attendance','offline_attendance'].includes(key)) return renderAttendance(key);
+  if (key === 'online_settings') return renderGenericConfig('online_settings', 'إعدادات الدورات عن بعد', ['رابط البث الافتراضي (Zoom / Meet)', 'تفعيل التسجيل التلقائي للمحاضرات', 'نسبة الحضور المطلوبة للشهادة (%)']);
+  if (key.startsWith('ai_')) return renderAIModule(key, activeLabel);
+  if (key === 'ebooks') return renderProducts();
+  if (['q_groups','q_bank'].includes(key)) return renderQuestionBank(key);
+  if (['q_list','q_internal','q_reports','q_merged_reports','q_grades','q_analysis'].includes(key)) return renderQuizzes(user, activeLabel);
+  if (key === 'q_import') return renderImportQA();
+  if (key === 'q_ai_maker') return renderAIQuizMaker();
+  if (key === 'q_settings') return renderGenericConfig('q_settings', 'الإعدادات العامة للاختبارات', ['الوقت الافتراضي للاختبار (دقيقة)', 'نسبة النجاح الافتراضية (%)', 'ترتيب الأسئلة عشوائياً (نعم/لا)']);
+  if (key.startsWith('coupons_')) return renderCoupons(activeLabel);
+  if (key === 'ref_settings') return renderGenericConfig('ref_settings', 'إعدادات دعوة الإحالة', ['نسبة عمولة الإحالة (%)', 'الحد الأدنى لسحب الأرباح', 'مدة صلاحية الكوكيز (أيام)']);
+  if (key === 'ref_users') return renderGenericTable(activeLabel, ['المسوق', 'كود الإحالة', 'المسجلين بواسطته', 'العمولة المستحقة'], [['يوسف خالد', 'REF-YOUSSEF', '4 متدربين', '480 ج.م'], ['مريم علي', 'REF-MARIAM', '2 متدرب', '240 ج.م']]);
+  if (key === 'contact_inbox') return renderInbox();
+  if (key.startsWith('pay_') || key === 'trainees_installments') return renderPayments(key, activeLabel);
+  if (key === 'rep_admin' || key === 'rep_trainer') return renderRevenueReport(key);
+  if (key === 'cert_all') return renderCertificates(user);
+  if (key === 'cert_add') return renderAddCertificate();
+  if (key === 'cert_v2') return renderCertGeneratorV2();
+  if (key === 'zoom_account' || key === 'zoom_links') return renderZoomSettings(key);
+  if (key === 'art_v1' || key === 'art_v2') return renderArticles(key);
+  if (key === 'archive') return renderArchive();
+  if (key === 'media') return renderMedia();
+  if (key === 'trash') return renderGenericTable('🗑️ سلة المهملات', ['العنصر', 'النوع', 'تاريخ الحذف', 'الحالة'], [['مسودة دورة قديمة', 'دورة', '2026-11-15', 'محذوف مؤقتاً']]);
+  if (['reviews','qa','complaints'].includes(key)) return renderFeedbackModule(activeLabel);
+  if (key.startsWith('con_')) return renderConsultations(user, key, activeLabel);
+  if (key.startsWith('form_')) return renderFormsModule(key, activeLabel);
+  if (key.startsWith('nl_')) return renderGenericConfig(key, activeLabel, ['حالة الربط / التفعيل', 'مفتاح API / البريد المرسل', 'عنوان القائمة البريدية']);
+  if (key.startsWith('th_')) return renderThemeCustomizer(key, activeLabel);
+  if (key.startsWith('cms_')) return renderCMSModule(key, activeLabel);
+  if (key.startsWith('sys_')) return renderSystemSubSettings(key, activeLabel);
+  if (key === 'notes') return renderNotes();
+  if (key === 'backup') return renderBackup();
+  return renderDashboard(user);
+}
+
+// ==================== 8. VIEWS ====================
+function renderDashboard(user) {
+  const trainees = db.users.filter(u => u.role === 'trainee');
+  const activeCourses = db.courses.filter(c => c.active);
+  const inactiveCourses = db.courses.filter(c => !c.active);
+  const totalRevenue = db.payments.reduce((s, p) => s + Number(p.amount), 0);
+
+  if (user.role === 'trainee') return renderTraineeCatalog(user);
+
+  const activePct = db.courses.length ? Math.round((activeCourses.length / db.courses.length) * 100) : 0;
+  return `
+    <div class="hero-welcome">
+      <div>
+        <span class="badge" style="background:rgba(249,115,22,0.25);color:#FED7AA;margin-bottom:8px;">✨ الإصدار التفاعلي المطور</span>
+        <h2 style="font-size:21px;font-weight:900;margin-bottom:6px;">مرحباً بك في ${esc(db.settings.platformName)}</h2>
+        <p style="font-size:13px;opacity:0.88;max-width:520px;margin-bottom:14px;">أدر الدورات الأونلاين والحضورية، فعل الحسابات، وتابع الشهادات والإيرادات بكل سهولة وجمال.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="playSound('click');openCourseModal()">+ إضافة دورة جديدة</button>
+          <button class="btn btn-teal btn-sm" onclick="playSound('click');openUserModal('trainer')">+ إضافة مدرب</button>
+        </div>
+      </div>
+      ${getHeroArtSVG()}
+    </div>
+
+    ${user.role === 'admin' ? `
+    <div class="featured-banners">
+      <div class="banner-card banner-orange" onclick="selectSub('offline_grp','offline_list')">
+        <div><div style="font-size:17px;font-weight:800;">الدورات الحضورية</div><div style="font-size:12px;opacity:0.9;">إدارة ومتابعة الدورات الحضورية</div></div>
+        <div style="font-size:28px;">🏫</div>
+      </div>
+      <div class="banner-card banner-teal" onclick="selectSub('online_grp','online_list')">
+        <div><div style="font-size:17px;font-weight:800;">الدورات عن بعد (Zoom)</div><div style="font-size:12px;opacity:0.9;">إدارة الفصول الافتراضية والحضور</div></div>
+        <div style="font-size:28px;">💻</div>
+      </div>
+      <div class="banner-card banner-navy" onclick="selectSub('reports_grp','rep_admin')">
+        <div><div style="font-size:17px;font-weight:800;">مركز التقارير</div><div style="font-size:12px;opacity:0.9;">التقارير والإحصائيات المالية</div></div>
+        <div style="font-size:28px;">📊</div>
+      </div>
+    </div>` : ''}
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-top"><div class="stat-icon" style="background:var(--danger-bg);color:var(--danger);">📕</div><div><div class="stat-title">الدورات غير المتاحة</div><div class="stat-val">${inactiveCourses.length}</div></div></div><div class="stat-footer"><span>بانتظار التفعيل</span><span class="badge badge-danger">معلق</span></div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-icon" style="background:rgba(13,148,136,0.12);color:var(--teal);">👥</div><div><div class="stat-title">المتدربين</div><div class="stat-val">${trainees.length}</div></div></div><div class="stat-footer"><span>مسجلين بالمنصة</span><button class="btn btn-outline btn-sm" onclick="playSound('click');selectSub('trainees_grp','trainees_list')">عرض</button></div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-icon" style="background:var(--success-bg);color:var(--success);">📘</div><div><div class="stat-title">المواد والدورات</div><div class="stat-val">${db.courses.length}</div></div></div><div class="stat-footer"><span>المفعل: ${activeCourses.length}</span><button class="btn btn-primary btn-sm" onclick="playSound('click');selectSub('courses_grp','course_all')">تفعيل</button></div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-icon" style="background:var(--primary-light);color:var(--primary);">💵</div><div><div class="stat-title">المبالغ المحصلة</div><div class="stat-val">${totalRevenue.toLocaleString()} ${esc(db.settings.currency)}</div></div></div><div class="stat-footer"><span>إجمالي الإيرادات</span><span class="badge badge-success">محصل</span></div></div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">📈 إحصائيات التسجيل (2026)</span><span class="badge badge-orange">November</span></div>
+        <svg viewBox="0 0 500 160" style="width:100%;height:175px;">
+          <defs><linearGradient id="areaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F97316" stop-opacity="0.35"/><stop offset="100%" stop-color="#F97316" stop-opacity="0"/></linearGradient></defs>
+          <line x1="30" y1="130" x2="480" y2="130" stroke="#E2E8F0" stroke-width="2"/>
+          <polygon fill="url(#areaG)" points="40,130 40,115 110,100 180,88 250,95 320,58 390,42 460,25 460,130"/>
+          <polyline fill="none" stroke="#F97316" stroke-width="3.5" points="40,115 110,100 180,88 250,95 320,58 390,42 460,25"/>
+          <circle cx="460" cy="25" r="6" fill="#0D9488"/>
+          <text x="40" y="148" font-size="11" fill="#64748B">مايو</text><text x="180" y="148" font-size="11" fill="#64748B">يوليو</text><text x="320" y="148" font-size="11" fill="#64748B">سبتمبر</text><text x="450" y="148" font-size="11" fill="#F97316" font-weight="bold">نوفمبر</text>
+        </svg>
+      </div>
+      <div class="panel" style="text-align:center;">
+        <div class="panel-header"><span class="panel-title">حالة الدورات</span></div>
+        <div style="display:flex;justify-content:center;margin:10px 0;">
+          <div style="width:124px;height:124px;border-radius:50%;background:conic-gradient(#0D9488 ${activePct}%, #F97316 ${activePct}% 100%);display:flex;align-items:center;justify-content:center;">
+            <div style="width:82px;height:82px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;">
+              <strong style="font-size:20px;">${activePct}%</strong><span style="font-size:11px;color:var(--muted);">نشط</span>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:12px;">🟢 متاح: ${activeCourses.length} &nbsp;|&nbsp; 🟠 معلق: ${inactiveCourses.length}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCoursesManager(user, key, title) {
+  let list = db.courses;
+  if (user.role === 'trainer') list = list.filter(c=>c.trainerId===user.id);
+  if (key === 'course_active') list = list.filter(c=>c.active);
+  if (key === 'course_pending') list = list.filter(c=>!c.active);
+  if (key === 'online_list') list = list.filter(c=>c.type.includes('عن بعد'));
+  if (key === 'offline_list') list = list.filter(c=>c.type==='حضوري');
+
+  return `<div class="panel"><div class="panel-header"><span class="panel-title">📚 ${esc(title)} (${list.length})</span><button class="btn btn-primary btn-sm" onclick="playSound('click');openCourseModal()">+ إضافة دورة</button></div>
+  <div class="courses-grid">
+  ${list.map((c, idx)=>`
+    <div class="course-card">
+      <div class="course-cover">
+        ${getCourseCoverSVG(c.themeIdx ?? idx)}
+        <div class="course-cover-overlay">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">${esc(c.type)}</span>
+            ${c.active?'<span class="badge badge-success">● نشطة</span>':'<span class="badge badge-danger">● معلقة</span>'}
+          </div>
+          <div style="font-weight:800;font-size:14.5px;line-height:1.35;">${esc(c.title)}</div>
+        </div>
+      </div>
+      <div class="course-body">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+          <div>👨‍🏫 ${esc(db.users.find(u=>u.id===c.trainerId)?.name||'-')} • ${esc(c.level||'عام')}</div>
+          <div>💰 <b>${c.price} ${esc(db.settings.currency)}</b> • 👥 ${c.enrolledIds.length} متدرب</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${user.role==='admin'?`<button class="btn btn-sm ${c.active?'btn-danger':'btn-success'}" style="flex:1;" onclick="toggleCourseStatus(${c.id})">${c.active?'تعطيل':'✓ تفعيل الدورة'}</button>`:''}
+          <button class="btn btn-outline btn-sm" onclick="playSound('click');openCourseModal(${c.id})">تعديل</button>
+        </div>
+      </div>
+    </div>
+  `).join('')}
+  </div></div>`;
+}
+function toggleCourseStatus(id) {
+  const c=db.courses.find(x=>x.id===id);
+  if(c){
+    c.active=!c.active; saveDB();
+    if(c.active){ playSound('success'); launchConfetti(); showToast('🎉 تم تفعيل الدورة بنجاح!'); }
+    else { playSound('click'); showToast('⏸️ تم تعطيل الدورة'); }
+    renderApp();
+  }
+}
+
+function renderTraineeCatalog(user) {
+  const active = db.courses.filter(c=>c.active);
+  return `
+    <div class="hero-welcome">
+      <div><h2 style="font-weight:900;margin-bottom:4px;">مرحباً ${esc(user.name)} في ${esc(db.settings.platformName)} 🎓</h2>
+      <p style="font-size:13px;opacity:0.9;">اختر دورتك القادمة من الدورات المفعلة واحصل على شهادتك المعتمدة.</p></div>
+      ${getHeroArtSVG()}
+    </div>
+    <div class="panel"><div class="panel-header"><span class="panel-title">🔥 الدورات المفعلة المتاحة (${active.length})</span></div>
+    <div class="courses-grid">${active.map((c, idx)=>{
+      const enr = c.enrolledIds.includes(user.id);
+      return `<div class="course-card">
+        <div class="course-cover">${getCourseCoverSVG(c.themeIdx ?? idx)}
+          <div class="course-cover-overlay">
+            <div style="display:flex;justify-content:space-between;"><span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;">${esc(c.type)}</span><b>${c.price} ${esc(db.settings.currency)}</b></div>
+            <div style="font-weight:800;">${esc(c.title)}</div>
+          </div>
+        </div>
+        <div class="course-body"><p style="font-size:12px;color:var(--muted);margin-bottom:10px;">المدرب: ${esc(db.users.find(u=>u.id===c.trainerId)?.name||'-')}</p>
+        ${enr?`<button class="btn btn-success" onclick="playSound('click');selectDirect('my_courses')">✓ مسجل بالفعل</button>`:`<button class="btn btn-primary" onclick="enrollCourse(${c.id})">التسجيل الآن ✨</button>`}</div>
+      </div>`;
+    }).join('')}</div></div>`;
+}
+function enrollCourse(cid) {
+  const u=getCurrentUser(), c=db.courses.find(x=>x.id===cid);
+  if(c&&!c.enrolledIds.includes(u.id)){c.enrolledIds.push(u.id);db.payments.unshift({id:Date.now(),traineeName:u.name,item:c.title,amount:c.price,method:'إلكتروني',date:new Date().toISOString().slice(0,10),status:'مكتمل'});saveDB();playSound('success');launchConfetti();showToast('🎉 تم تسجيلك في الدورة بنجاح!');renderApp();}
+}
+
+function renderMedia() {
+  return `<div class="panel"><div class="panel-header"><span class="panel-title">🖼️ مكتبة الوسائط والصور المرئية</span><button class="btn btn-primary btn-sm" onclick="playSound('click');showToast('اختر ملفاً لرفعه للمكتبة')">+ رفع صورة</button></div>
+  <div class="media-grid">
+    ${[0,1,2,3].map(i=>`<div class="media-item"><div style="height:105px;">${getCourseCoverSVG(i)}</div><div style="padding-top:8px;font-size:12px;font-weight:700;">غلاف دورة #${i+1}</div></div>`).join('')}
+  </div></div>`;
+}
+
+// Remaining supporting functions (Roles, Users, Payouts, Enroll, Categories, Attendance, Quizzes, Coupons, Payments, Certificates, Archive, Themes, CMS, Settings, Backup, AI)
+function renderRoles() { return `<div class="panel"><div class="panel-header"><span class="panel-title">🛡️ الأدوار والصلاحيات</span><button class="btn btn-primary btn-sm" onclick="playSound('click');addRole()">+ إضافة دور</button></div><div class="table-wrap"><table><thead><tr><th>الدور</th><th>المستخدمين</th><th>الصلاحيات</th></tr></thead><tbody>${db.roles.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td><span class="badge badge-orange">${r.usersCount}</span></td><td>${esc(r.perms)}</td></tr>`).join('')}</tbody></table></div></div>`; }
+function addRole() { const n=prompt('اسم الدور:'); if(n){db.roles.push({id:Date.now(),name:n,usersCount:0,perms:'صلاحيات مخصصة'});saveDB();playSound('success');renderApp();} }
+
+function renderUsersManager(currentUser, roleFilter, title) {
+  let list = db.users;
+  if (roleFilter !== 'all') list = list.filter(u => u.role === roleFilter);
+  if (currentUser.role === 'trainer') {
+    const ids = new Set(db.courses.filter(c=>c.trainerId===currentUser.id).flatMap(c=>c.enrolledIds));
+    list = db.users.filter(u => ids.has(u.id));
+  }
+  const addRoleDefault = roleFilter === 'all' ? 'trainee' : roleFilter;
+  return `<div class="panel"><div class="panel-header"><span class="panel-title">${esc(title)} (${list.length})</span>
+  ${currentUser.role === 'admin' ? `<button class="btn btn-primary btn-sm" onclick="playSound('click');openUserModal('${addRoleDefault}')">+ إضافة حساب جديد</button>` : ''}</div>
+  <div class="table-wrap"><table><thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>الدور</th><th>الهاتف / التخصص</th><th>الحالة</th>${currentUser.role==='admin'?'<th>إجراءات</th>':''}</tr></thead><tbody>
+  ${list.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td><code>${esc(u.email)}</code></td><td><span class="badge badge-teal">${esc(u.role)}</span></td><td>${esc(u.phone||'')} ${u.specialty?`<br><small style="color:var(--muted)">${esc(u.specialty)}</small>`:''}</td>
+  <td>${u.active?'<span class="badge badge-success">نشط</span>':'<span class="badge badge-danger">موقوف</span>'}</td>
+  ${currentUser.role==='admin'?`<td style="display:flex;gap:6px;">${u.id!==currentUser.id?`<button class="btn btn-outline btn-sm" onclick="toggleUserActive(${u.id})">${u.active?'إيقاف':'تفعيل'}</button><button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">حذف</button>`:'-'}</td>`:''}</tr>`).join('')}
+  </tbody></table></div></div>`;
+}
+function openUserModal(defRole='trainee'){
+  openModal(`<h3 style="margin-bottom:14px;">إنشاء حساب جديد</h3><form onsubmit="createUserAccount(event)">
+    <div class="form-group"><label>الاسم الكامل</label><input id="uName" class="form-control" required/></div>
+    <div class="form-group"><label>البريد الإلكتروني</label><input id="uEmail" type="email" class="form-control" required/></div>
+    <div class="form-group"><label>كلمة المرور</label><input id="uPass" class="form-control" value="123456" required/></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="form-group"><label>الدور</label><select id="uRole" class="form-control"><option value="trainee" ${defRole==='trainee'?'selected':''}>متدرب</option><option value="trainer" ${defRole==='trainer'?'selected':''}>مدرب</option><option value="manager" ${defRole==='manager'?'selected':''}>مدير</option><option value="vendor" ${defRole==='vendor'?'selected':''}>بائع</option><option value="admin" ${defRole==='admin'?'selected':''}>أدمن</option></select></div>
+      <div class="form-group"><label>الهاتف</label><input id="uPhone" class="form-control"/></div>
+    </div>
+    <div class="form-group"><label>التخصص</label><input id="uSpec" class="form-control"/></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;"><button type="button" class="btn btn-outline" onclick="closeModal()">إلغاء</button><button type="submit" class="btn btn-primary">حفظ الحساب</button></div></form>`);
+}
+function createUserAccount(e){
+  e.preventDefault(); const email=document.getElementById('uEmail').value.trim();
+  if(db.users.some(u=>u.email.toLowerCase()===email.toLowerCase())){playSound('error');return showToast('البريد مسجل مسبقاً');}
+  db.users.push({id:Date.now(),name:document.getElementById('uName').value.trim(),email,pass:document.getElementById('uPass').value,role:document.getElementById('uRole').value,phone:document.getElementById('uPhone').value,specialty:document.getElementById('uSpec').value,active:true,joined:new Date().toISOString().slice(0,10),balance:0});
+  saveDB(); closeModal(); playSound('success'); launchConfetti(); showToast('✅ تم إنشاء الحساب بنجاح'); renderApp();
+}
+function toggleUserActive(id){const u=db.users.find(x=>x.id===id);if(u){u.active=!u.active;saveDB();playSound('click');renderApp();}}
+function deleteUser(id){if(confirm('حذف الحساب؟')){db.users=db.users.filter(x=>x.id!==id);saveDB();playSound('click');renderApp();}}
+
+function renderTrainerPayouts(){
+  const trainers=db.users.filter(u=>u.role==='trainer');
+  return `<div class="panel"><div class="panel-header"><span class="panel-title">💰 مستحقات المدربين</span></div><div class="table-wrap"><table><thead><tr><th>المدرب</th><th>الدورات</th><th>الرصيد</th><th>إجراء</th></tr></thead><tbody>
+  ${trainers.map(t=>`<tr><td><b>${esc(t.name)}</b></td><td>${db.courses.filter(c=>c.trainerId===t.id).length}</td><td><b>${t.balance||0} ${esc(db.settings.currency)}</b></td><td><button class="btn btn-success btn-sm" onclick="playSound('success');showToast('✅ تم التحويل')">صرف</button></td></tr>`).join('')}</tbody></table></div></div>`;
+}
+function renderEnrollStudentPage(){
+  const trainees=db.users.filter(u=>u.role==='trainee');
+  return `<div class="panel"><div class="panel-header"><span class="panel-title">➕ إضافة متدرب إلى الدورة</span></div><form onsubmit="manualEnroll(event)" style="max-width:460px;">
+    <div class="form-group"><label>المتدرب</label><select id="enrStu" class="form-control">${trainees.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></div>
+    <div class="form-group"><label>الدورة</label><select id="enrCrs" class="form-control">${db.courses.map(c=>`<option value="${c.id}">${esc(c.title)}</option>`).join('')}</select></div>
+    <button type="submit" class="btn btn-primary">تأكيد الإلحاق</button></form></div>`;
+}
+function manualEnroll(e){e.preventDefault();const sid=Number(document.getElementById('enrStu').value),cid=Number(document.getElementById('enrCrs').value),c=db.courses.find(x=>x.id===cid);if(c&&!c.enrolledIds.includes(sid)){c.enrolledIds.push(sid);saveDB();playSound('success');launchConfetti();showToast('✅ تم إلحاق المتدرب');}else{playSound('error');showToast('مسجل بالفعل');}}
+function renderTraineeSubModule(k,t){return renderGenericTable(t,['المتدرب','البيان','التاريخ','الحالة'],[['يوسف خالد',`بيانات قسم: ${t}`,'2026-11-20','مكتمل'],['مريم علي',`طلب في: ${t}`,'2026-11-19','قيد المراجعة']]);}
+
+function renderCategories(k){
+  const list=k==='cat_sub'?db.categories.filter(c=>c.parent!=='رئيسي'):db.categories.filter(c=>c.parent==='رئيسي');
+  return `<div class="panel"><div class="panel-header"><span class="panel-title">📑 ${k==='cat_sub'?'التصنيفات الفرعية':'التصنيفات الرئيسية'}</span><button class="btn btn-primary btn-sm" onclick="playSound('click');addCat('${k}')">+ تصنيف</button></div><div class="table-wrap"><table><thead><tr><th>الاسم</th><th>يتبع</th></tr></thead><tbody>${list.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td><span class="badge badge-navy">${esc(c.parent)}</span></td></tr>`).join('')}</tbody></table></div></div>`;
+}
+function addCat(k){const n=prompt('اسم التصنيف:');if(n){db.categories.push({id:Date.now(),name:n.trim(),parent:k==='cat_sub'?(db.categories[0]?.name||'رئيسي'):'رئيسي'});saveDB();playSound('success');renderApp();}}
+function renderCourseLevels(){return `<div class="panel"><div class="panel-header"><span class="panel-title">📊 مستويات الدورات</span><button class="btn btn-primary btn-sm" onclick="addLvl()">+ مستوى</button></div><div style="display:flex;gap:10px;flex-wrap:wrap;">${db.courseLevels.map(l=>`<span class="badge badge-orange" style="font-size:13px;padding:8px 16px;">${esc(l)}</span>`).join('')}</div></div>`;}
+function addLvl(){const l=prompt('اسم المستوى:');if(l){db.courseLevels.push(l);saveDB();playSound('success');renderApp();}}
+
+function openCourseModal(id=null){
+  const u=getCurrentUser(),c=id?db.courses.find(x=>x.id===id):null,tr=db.users.filter(x=>x.role==='trainer');
+  openModal(`<h3 style="margin-bottom:14px;">${c?'تعديل دورة':'إضافة دورة جديدة'}</h3><form onsubmit="saveCourse(event,${c?c.id:'null'})">
+    <div class="form-group"><label>اسم الدورة</label><input id="cTitle" class="form-control" value="${esc(c?.title||'')}" required/></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="form-group"><label>التصنيف</label><select id="cCat" class="form-control">${db.categories.map(x=>`<option ${c?.category===x.name?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
+      <div class="form-group"><label>المستوى</label><select id="cLvl" class="form-control">${db.courseLevels.map(l=>`<option ${c?.level===l?'selected':''}>${esc(l)}</option>`).join('')}</select></div>
+    </div>
+    ${u.role==='admin'?`<div class="form-group"><label>المدرب</label><select id="cTr" class="form-control">${tr.map(t=>`<option value="${t.id}" ${c?.trainerId===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div>`:''}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="form-group"><label>النوع</label><select id="cType" class="form-control"><option ${c?.type==='عن بعد (Zoom)'?'selected':''}>عن بعد (Zoom)</option><option ${c?.type==='حضوري'?'selected':''}>حضوري</option></select></div>
+      <div class="form-group"><label>السعر</label><input id="cPrice" type="number" class="form-control" value="${c?.price??1000}" required/></div>
+    </div>
+    <div class="form-group"><label>رابط Zoom</label><input id="cZoom" class="form-control" value="${esc(c?.zoomLink||'')}"/></div>
+    ${u.role==='admin'?`<div class="form-group"><label><input id="cAct" type="checkbox" ${c?(c.active?'checked':''):'checked'}/> تفعيل الدورة فوراً</label></div>`:''}
+    <button type="submit" class="btn btn-primary">حفظ</button></form>`);
+}
+function saveCourse(e,id){
+  e.preventDefault(); const u=getCurrentUser();
+  const p={title:document.getElementById('cTitle').value,category:document.getElementById('cCat').value,level:document.getElementById('cLvl').value,trainerId:u.role==='admin'?Number(document.getElementById('cTr').value):u.id,type:document.getElementById('cType').value,price:Number(document.getElementById('cPrice').value),hours:20,zoomLink:document.getElementById('cZoom').value,active:u.role==='admin'?document.getElementById('cAct').checked:false};
+  if(id){const i=db.courses.findIndex(x=>x.id===id);db.courses[i]={...db.courses[i],...p};}else db.courses.unshift({id:Date.now(),...p,enrolledIds:[],themeIdx:db.courses.length});
+  saveDB();closeModal();playSound('success');if(p.active)launchConfetti();showToast('✅ تم حفظ الدورة');renderApp();
+}
+
+function renderAttendance(k){const m=k==='online_attendance'?'عن بعد':'حضوري',rows=db.attendance.filter(a=>a.mode===m);return `<div class="panel"><div class="panel-header"><span class="panel-title">📋 الغياب والحضور (${m})</span><button class="btn btn-primary btn-sm" onclick="addAttend('${m}')">+ تسجيل</button></div><div class="table-wrap"><table><thead><tr><th>الدورة</th><th>المتدرب</th><th>التاريخ</th><th>الحالة</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(db.courses.find(c=>c.id===r.courseId)?.title||'دورة')}</td><td><b>${esc(r.traineeName)}</b></td><td>${esc(r.date)}</td><td><span class="badge badge-success">${esc(r.status)}</span></td></tr>`).join('')}</tbody></table></div></div>`;}
+function addAttend(m){const n=prompt('اسم المتدرب:');if(n){db.attendance.unshift({id:Date.now(),courseId:db.courses[0]?.id||101,traineeName:n,date:new Date().toISOString().slice(0,10),mode:m,status:'حاضر'});saveDB();playSound('success');renderApp();}}
+
+function renderAIModule(k,t){if(k==='ai_settings')return renderGenericConfig('ai_settings','🤖 إعدادات AI',['مزود الخدمة','API Key','تفعيل للطلاب']);if(k==='ai_coach')return `<div class="panel"><div class="panel-header"><span class="panel-title">🤖 مدربك الذكي الشخصي</span></div><button class="btn btn-primary" onclick="playSound('expand');toggleAI()">فتح AI Coach</button></div>`;return renderGenericTable(`🤖 ${t}`,['العنصر','الوصف','التاريخ'],[['محرك داوودك','مفعل ومربوط','2026-11-20']]);}
+function renderQuestionBank(k){return `<div class="panel"><div class="panel-header"><span class="panel-title">🏦 ${k==='q_groups'?'مجموعة الأسئلة':'بنك الأسئلة'}</span><button class="btn btn-primary btn-sm" onclick="addQB()">+ سؤال</button></div><div class="table-wrap"><table><thead><tr><th>المجموعة</th><th>السؤال</th><th>المستوى</th></tr></thead><tbody>${db.questionBank.map(q=>`<tr><td><span class="badge badge-navy">${esc(q.group)}</span></td><td>${esc(q.question)}</td><td><span class="badge badge-orange">${esc(q.level)}</span></td></tr>`).join('')}</tbody></table></div></div>`;}
+function addQB(){const q=prompt('السؤال:');if(q){db.questionBank.push({id:Date.now(),group:'عام',question:q,level:'متوسط'});saveDB();playSound('success');renderApp();}}
+function renderImportQA(){return `<div class="panel"><div class="panel-header"><span class="panel-title">📥 استيراد الأسئلة</span></div><input type="file" class="form-control" style="max-width:340px;margin-bottom:12px;"/><button class="btn btn-primary" onclick="playSound('success');showToast('✅ تم الاستيراد')">رفع الملف</button></div>`;}
+function renderAIQuizMaker(){return `<div class="panel"><div class="panel-header"><span class="panel-title">✨ صانع الاختبارات الذكي (AI)</span></div><input class="form-control" style="max-width:420px;margin-bottom:12px;" placeholder="موضوع الاختبار..."/><button class="btn btn-primary" onclick="playSound('success');launchConfetti();showToast('✨ تم توليد 10 أسئلة ذكية!')">توليد أسئلة</button></div>`;}
+function renderQuizzes(u,t){return `<div class="panel"><div class="panel-header"><span class="panel-title">📝 ${esc(t)}</span></div><div class="table-wrap"><table><thead><tr><th>الاختبار</th><th>الدورة</th><th>الأسئلة</th><th>النجاح</th><th>إجراء</th></tr></thead><tbody>${db.quizzes.map(q=>`<tr><td><b>${esc(q.title)}</b></td><td>${esc(db.courses.find(c=>c.id===q.courseId)?.title||'-')}</td><td>${q.questionsCount}</td><td>${q.passScore}%</td><td><button class="btn btn-primary btn-sm" onclick="playSound('click');showToast('فتح الاختبار')">بدء</button></td></tr>`).join('')}</tbody></table></div></div>`;}
+function renderCoupons(t){return `<div class="panel"><div class="panel-header"><span class="panel-title">🎟️ ${esc(t)}</span><button class="btn btn-primary btn-sm" onclick="addCoup()">+ قسيمة</button></div><div class="table-wrap"><table><thead><tr><th>الكود</th><th>النوع</th><th>الخصم</th><th>الاستخدام</th></tr></thead><tbody>${db.coupons.map(c=>`<tr><td><code>${esc(c.code)}</code></td><td>${esc(c.type)}</td><td><b>${c.discount}%</b></td><td>${c.uses}</td></tr>`).join('')}</tbody></table></div></div>`;}
+function addCoup(){const c=prompt('الكود:');if(c){db.coupons.push({id:Date.now(),code:c.toUpperCase(),type:'عام',discount:20,active:true,uses:0});saveDB();playSound('success');renderApp();}}
+function renderPayments(k,t){const tot=db.payments.reduce((s,p)=>s+Number(p.amount),0);return `<div class="panel"><div class="panel-header"><span class="panel-title">💳 ${esc(t)} (${tot.toLocaleString()} ${esc(db.settings.currency)})</span></div><div class="table-wrap"><table><thead><tr><th>المتدرب</th><th>البند</th><th>المبلغ</th><th>الطريقة</th><th>التاريخ</th><th>الحالة</th></tr></thead><tbody>${db.payments.map(p=>`<tr><td><b>${esc(p.traineeName)}</b></td><td>${esc(p.item)}</td><td><b>${p.amount} ${esc(db.settings.currency)}</b></td><td>${esc(p.method)}</td><td>${esc(p.date)}</td><td><span class="badge badge-success">${esc(p.status)}</span></td></tr>`).join('')}</tbody></table></div></div>`;}
+function renderRevenueReport(k){const tot=db.payments.reduce((s,p)=>s+Number(p.amount),0),adm=Math.round(tot*((100-db.settings.trainerCommission)/100));return `<div class="panel"><div class="panel-header"><span class="panel-title">📊 ${k==='rep_admin'?'إيرادات الأدمن':'إيرادات المدربين'}</span></div><div class="stats-grid"><div class="stat-card"><div class="stat-title">الإجمالي</div><div class="stat-val">${tot} ${esc(db.settings.currency)}</div></div><div class="stat-card"><div class="stat-title">الصافي</div><div class="stat-val" style="color:var(--primary);">${k==='rep_admin'?adm:(tot-adm)} ${esc(db.settings.currency)}</div></div></div></div>`;}
+function renderCertificates(u){const list=u.role==='trainee'?db.certificates.filter(c=>c.traineeId===u.id):db.certificates;return `<div class="panel"><div class="panel-header"><span class="panel-title">🏅 الشهادات المعتمدة</span></div><div class="table-wrap"><table><thead><tr><th>الرقم</th><th>المتدرب</th><th>الدورة</th><th>معاينة</th></tr></thead><tbody>${list.map(c=>`<tr><td><code>${esc(c.id)}</code></td><td>${esc(db.users.find(x=>x.id===c.traineeId)?.name||'-')}</td><td>${esc(db.courses.find(x=>x.id===c.courseId)?.title||'-')}</td><td><button class="btn btn-navy btn-sm" onclick="playSound('click');previewCertificate('${esc(c.id)}')">عرض / PDF</button></td></tr>`).join('')}</tbody></table></div></div>`;}
+function renderAddCertificate(){const tr=db.users.filter(u=>u.role==='trainee');return `<div class="panel"><div class="panel-header"><span class="panel-title">🏅 إصدار شهادة جديدة</span></div><form onsubmit="issueManualCert(event)" style="max-width:460px;"><div class="form-group"><label>المتدرب</label><select id="mcStu" class="form-control">${tr.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></div><div class="form-group"><label>الدورة</label><select id="mcCrs" class="form-control">${db.courses.map(c=>`<option value="${c.id}">${esc(c.title)}</option>`).join('')}</select></div><button type="submit" class="btn btn-primary">إصدار الشهادة</button></form></div>`;}
+function issueManualCert(e){e.preventDefault();const id='DWD-'+Math.floor(100000+Math.random()*900000);db.certificates.unshift({id,traineeId:Number(document.getElementById('mcStu').value),courseId:Number(document.getElementById('mcCrs').value),issueDate:new Date().toISOString().slice(0,10)});saveDB();playSound('success');launchConfetti();previewCertificate(id);}
+function renderCertGeneratorV2(){return `<div class="panel"><div class="panel-header"><span class="panel-title">✨ مولد الشهادات V2</span></div><button class="btn btn-primary" onclick="playSound('click');previewCertificate('${db.certificates[0]?.id}')">معاينة قالب الشهادة V2</button></div>`;}
+function previewCertificate(id){const cert=db.certificates.find(x=>x.id===id);if(!cert)return;const s=db.users.find(u=>u.id===cert.traineeId)?.name||'المتدرب',c=db.courses.find(x=>x.id===cert.courseId)?.title||'الدورة';openModal(`<div style="border:6px double var(--primary);padding:24px;text-align:center;border-radius:14px;background:#FFF7ED;color:#0F172A;">${getLogoSVG(54)}<h2 style="margin:8px 0;">شهادة إتمام دورة تدريبية</h2><p style="color:#EA580C;font-weight:700;">${esc(db.settings.platformName)}</p><h1 style="color:#EA580C;margin:14px 0 8px;">${esc(s)}</h1><p>لإتمامه بنجاح:</p><h3 style="margin:8px 0 14px;">«${esc(c)}»</h3><small>رقم: ${esc(cert.id)} | التاريخ: ${esc(cert.issueDate)}</small></div><div style="margin-top:12px;text-align:center;"><button class="btn btn-primary" onclick="window.print()">🖨️ طباعة / PDF</button></div>`);}
+function renderArchive(){return `<div class="panel"><div class="panel-header"><span class="panel-title">🗄️ الأرشيف</span></div><div class="export-toolbar"><button onclick="playSound('click');showToast('نسخ')">📋 نسخ</button><button onclick="playSound('click');showToast('Excel')">📊 Excel</button><button onclick="playSound('click');window.print()">📄 PDF</button></div><div class="table-wrap"><table><thead><tr><th>العملية</th><th>كود الرد</th><th>المستخدم</th><th>التاريخ</th></tr></thead><tbody>${db.archive.map(a=>`<tr><td><b>${esc(a.op)}</b></td><td><span class="badge badge-success">${esc(a.code)}</span></td><td>${esc(a.user)}</td><td>${esc(a.date)}</td></tr>`).join('')}</tbody></table></div></div>`;}
+function renderThemeCustomizer(k,t){return `<div class="panel"><div class="panel-header"><span class="panel-title">🎨 ${esc(t)}</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:480px;"><div class="form-group"><label>اللون الأساسي</label><input id="thPrim" type="color" class="form-control" style="height:44px;" value="${esc(db.settings.primaryColor)}"/></div><div class="form-group"><label>اللون المكمل</label><input id="thNavy" type="color" class="form-control" style="height:44px;" value="${esc(db.settings.navyColor)}"/></div></div><button class="btn btn-primary" onclick="saveTheme()">تطبيق الألوان</button></div>`;}
+function saveTheme(){db.settings.primaryColor=document.getElementById('thPrim').value;db.settings.navyColor=document.getElementById('thNavy').value;saveDB();applyThemeColors();playSound('success');showToast('✅ تم تحديث الألوان');renderApp();}
+function renderCMSModule(k,t){return renderGenericConfig(k,`🖥️ محتوى الموقع الخارجي — ${t}`,['العنوان الرئيسي','النص الترويجي','حالة الظهور']);}
+function renderSystemSubSettings(k,t){return renderGenericConfig(k,`⚙️ إعدادات النظام — ${t}`,['القيمة الأولى','مفتاح الربط','التفعيل']);}
+function renderGenericConfig(k,t,fields){const s=db.configStore[k]||{};return `<div class="panel"><div class="panel-header"><span class="panel-title">${esc(t)}</span></div><form onsubmit="saveGenericConfig(event,'${k}')" style="max-width:520px;">${fields.map((f,i)=>`<div class="form-group"><label>${esc(f)}</label><input id="cfg_${i}" class="form-control" value="${esc(s['f'+i]||'')}" placeholder="أدخل ${esc(f)}..."/></div>`).join('')}<button type="submit" class="btn btn-primary">حفظ الإعدادات</button></form></div>`;}
+function saveGenericConfig(e,k){e.preventDefault();const o={};document.querySelectorAll('[id^="cfg_"]').forEach((el,i)=>o['f'+i]=el.value);db.configStore[k]=o;saveDB();playSound('success');showToast('✅ تم حفظ التغييرات');}
+function renderGenericTable(t,h,rows){return `<div class="panel"><div class="panel-header"><span class="panel-title">${esc(t)}</span></div><div class="table-wrap"><table><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;}
+function renderTraineeMyCourses(u){const mine=db.courses.filter(c=>c.active&&c.enrolledIds.includes(u.id));return `<div class="panel"><div class="panel-header"><span class="panel-title">📚 دوراتي المسجلة (${mine.length})</span></div><div class="courses-grid">${mine.map((c,i)=>`<div class="course-card"><div class="course-cover">${getCourseCoverSVG(c.themeIdx??i)}<div class="course-cover-overlay"><span>مفعل</span><b>${esc(c.title)}</b></div></div><div class="course-body"><div style="display:flex;gap:8px;">${c.zoomLink?`<a href="${esc(c.zoomLink)}" target="_blank" class="btn btn-primary btn-sm" style="flex:1;text-decoration:none;">🎥 Zoom</a>`:''}<button class="btn btn-navy btn-sm" onclick="issueQuickCert(${c.id})">🏅 الشهادة</button></div></div></div>`).join('')}</div></div>`;}
+function issueQuickCert(cid){const u=getCurrentUser();let cert=db.certificates.find(x=>x.traineeId===u.id&&x.courseId===cid);if(!cert){cert={id:'DWD-'+Math.floor(100000+Math.random()*900000),traineeId:u.id,courseId:cid,issueDate:new Date().toISOString().slice(0,10)};db.certificates.push(cert);saveDB();}playSound('success');launchConfetti();previewCertificate(cert.id);}
+function renderConsultations(u,k,t){if(k==='con_settings'||k==='con_form')return renderGenericConfig(k,t,['سعر الساعة','مدة الجلسة','تفعيل الحجز']);const list=u.role==='admin'?db.consultations:(u.role==='trainer'?db.consultations.filter(x=>x.trainerId===u.id):db.consultations.filter(x=>x.traineeId===u.id));return `<div class="panel"><div class="panel-header"><span class="panel-title">🗓️ ${esc(t)}</span>${u.role!=='trainer'?`<button class="btn btn-primary btn-sm" onclick="bookConsultModal()">+ حجز استشارة</button>`:''}</div><div class="table-wrap"><table><thead><tr><th>الموضوع</th><th>المتدرب</th><th>المستشار</th><th>الموعد</th><th>الحالة</th></tr></thead><tbody>${list.map(c=>`<tr><td><b>${esc(c.topic)}</b></td><td>${esc(db.users.find(x=>x.id===c.traineeId)?.name||'-')}</td><td>${esc(db.users.find(x=>x.id===c.trainerId)?.name||'-')}</td><td>${esc(c.date)}</td><td><span class="badge badge-success">${esc(c.status)}</span></td></tr>`).join('')}</tbody></table></div></div>`;}
+function bookConsultModal(){const tr=db.users.filter(u=>u.role==='trainer');openModal(`<h3 style="margin-bottom:12px;">حجز استشارة</h3><form onsubmit="saveConsult(event)"><div class="form-group"><label>الموضوع</label><input id="conT" class="form-control" required/></div><div class="form-group"><label>المستشار</label><select id="conTr" class="form-control">${tr.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></div><div class="form-group"><label>الموعد</label><input id="conD" class="form-control" value="2026-11-28 08:00 م" required/></div><button class="btn btn-primary">تأكيد</button></form>`);}
+function saveConsult(e){e.preventDefault();const u=getCurrentUser();db.consultations.unshift({id:Date.now(),traineeId:u.id,trainerId:Number(document.getElementById('conTr').value),topic:document.getElementById('conT').value,date:document.getElementById('conD').value,status:'مؤكدة'});saveDB();closeModal();playSound('success');renderApp();}
+function renderProducts(){return renderGenericTable('📦 الكتب والمنتجات الإلكترونية',['المنتج','السعر','التحميلات','الحالة'],db.products.map(p=>[p.name,p.price+' '+db.settings.currency,p.downloads,'متاح']));}
+function renderZoomSettings(k){return `<div class="panel"><div class="panel-header"><span class="panel-title">🎥 ${k==='zoom_links'?'روابط زوم للمدربين':'إعدادات حساب الزوم'}</span></div><p>معرف الحساب: <code>${esc(db.settings.zoomClientId)}</code> — <span class="badge badge-success">${esc(db.settings.zoomStatus)}</span></p></div>`;}
+function renderArticles(k){return renderGenericTable(`📰 الأخبار والمقالات (${k==='art_v2'?'V2':'V1'})`,['العنوان','التاريخ','الحالة'],db.articles.map(a=>[a.title,a.date,a.status]));}
+function renderInbox(){return renderGenericTable('💬 الرسائل الواردة',['المرسل','البريد','الموضوع','التاريخ'],db.messages.map(m=>[m.sender,m.email,m.subject,m.date]));}
+function renderFeedbackModule(t){return renderGenericTable(t,['المتدرب','التعليق','التاريخ'],[['يوسف خالد','تجربة رائعة وتنظيم ممتاز على منصة داوودك للتدريب الإلكتروني ⭐⭐⭐⭐⭐','2026-11-20']]);}
+function renderFormsModule(k,t){return renderGenericConfig(k,`📄 ${t}`,['عنوان النموذج','الحقول المطلوبة','البريد المستلم']);}
+function renderNotes(){return `<div class="panel"><div class="panel-header"><span class="panel-title">🗒️ الملحوظات</span><button class="btn btn-primary btn-sm" onclick="addNote()">+ ملحوظة</button></div>${db.notes.map(n=>`<div style="padding:10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;"><b>${esc(n.text)}</b><div style="font-size:11px;color:var(--muted);">${esc(n.date)}</div></div>`).join('')}</div>`;}
+function addNote(){const t=prompt('الملحوظة:');if(t){db.notes.unshift({id:Date.now(),text:t,date:new Date().toISOString().slice(0,10)});saveDB();playSound('success');renderApp();}}
+function renderBackup(){return `<div class="panel"><div class="panel-header"><span class="panel-title">💾 النسخ الاحتياطي</span></div><div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn btn-primary" onclick="playSound('success');exportBackup()">⬇️ تحميل نسخة (JSON)</button><button class="btn btn-danger" onclick="resetDB()">إعادة ضبط المصنع</button></div></div>`;}
+function exportBackup(){const b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='dawoodak-backup.json';a.click();}
+function resetDB(){if(confirm('استعادة البيانات الافتراضية؟')){localStorage.removeItem(DB_KEY);db=structuredClone(defaultDB);saveDB();playSound('click');renderApp();}}
+
+function openModal(html){document.getElementById('modalContent').innerHTML=html;document.getElementById('modalBackdrop').classList.add('open');}
+function closeModal(){playSound('click');document.getElementById('modalBackdrop').classList.remove('open');}
+function toggleAI(){document.getElementById('aiBox').classList.toggle('open');}
+function sendAI(){
+  const inp=document.getElementById('aiPrompt'),txt=inp.value.trim();if(!txt)return;
+  playSound('click'); const box=document.getElementById('aiMessages');
+  box.innerHTML+=`<div class="ai-msg user">${esc(txt)}</div>`;inp.value='';
+  setTimeout(()=>{playSound('expand');box.innerHTML+=`<div class="ai-msg bot">أهلاً بك في <b>${esc(db.settings.platformName)}</b>! تقدر تستخدم شريط البحث في القائمة للوصول لأي تبويب أو تفعيل الدورات بضغطة واحدة.</div>`;box.scrollTop=box.scrollHeight;},300);
+}
+
+renderApp();
+</script>
+</body>
+</html>
