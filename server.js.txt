@@ -1,0 +1,765 @@
+```javascript
+require('dotenv').config();
+const express = require('express');
+const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
+const multer = require('multer');
+const { PDFDocument } = require('pdf-lib');
+const {
+  Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+  WidthType, AlignmentType
+} = require('docx');
+const PptxGenJS = require('pptxgenjs');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+const GEMINI_TEXT_MODEL = process.env.GEMINI_TEXT_MODEL || 'gemini-2.5-flash';
+const GEMINI_IMAGE_MODEL = process.env.GEMINI_IMAGE_MODEL || 'gemini-3.1-flash-image-preview';
+
+const DATA_DIR = path.join(__dirname, 'data');
+const DB_PATH = path.join(DATA_DIR, 'platform-db.json');
+if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+
+app.use(express.json({ limit: '15mb' }));
+app.use(express.static(path.join(__dirname, 'public')));
+
+// ==================== PASSWORD HASHING & SESSION COOKIE ====================
+function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
+  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${hash}`;
+}
+function verifyPassword(password, stored) {
+  const [salt, key] = String(stored || '').split(':');
+  if (!salt || !key) return false;
+  const derived = crypto.scryptSync(password, salt, 64);
+  const keyBuf = Buffer.from(key, 'hex');
+  return derived.length === keyBuf.length && crypto.timingSafeEqual(derived, keyBuf);
+}
+
+const activeSessions = new Map(); // sessionId -> { userId, createdAt }
+function signSessionId(sid) {
+  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(sid).digest('hex');
+  return `${sid}.${sig}`;
+}
+function verifySessionToken(token) {
+  if (!token || !token.includes('.')) return null;
+  const [sid, sig] = token.split('.');
+  const expected = crypto.createHmac('sha256', SESSION_SECRET).update(sid).digest('hex');
+  if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
+  return activeSessions.get(sid) ? sid : null;
+}
+function parseCookies(req) {
+  const list = {};
+  const rc = req.headers.cookie;
+  if (!rc) return list;
+  rc.split(';').forEach(c => {
+    const parts = c.split('=');
+    list[parts.shift().trim()] = decodeURIComponent(parts.join('='));
+  });
+  return list;
+}
+
+// ==================== DATABASE PERSISTENCE ====================
+function createSeedDB() {
+  return {
+    settings: {
+      platformName: 'داوودك للتدريب الإلكتروني',
+      platformEn: 'DAWOODAK E-LEARNING',
+      currency: 'ج.م',
+      trainerCommission: 70
+    },
+    users: [
+      { id: 1, name: 'أحمد داوود (المدير العام)', username: 'admin', email: 'admin@dawoodak.com', passHash: hashPassword('Admin@123'), role: 'admin', phone: '01000000001', active: true, joined: '2026-11-01' },
+      { id: 2, name: 'د. محمد الشافعي', username: 'trainer', email: 'trainer@dawoodak.com', passHash: hashPassword('Trainer@123'), role: 'trainer', specialty: 'الذكاء الاصطناعي والبرمجة', phone: '01000000002', active: true, joined: '2026-11-05', balance: 4200 },
+      { id: 3, name: 'أ. سارة محمود', username: 'sara', email: 'sara@dawoodak.com', passHash: hashPassword('Trainer@123'), role: 'trainer', specialty: 'إدارة المشاريع والتسويق', phone: '01000000003', active: true, joined: '2026-11-10', balance: 2850 },
+      { id: 4, name: 'يوسف خالد', username: 'student', email: 'student@dawoodak.com', passHash: hashPassword('Student@123'), role: 'trainee', phone: '01111111111', active: true, joined: '2026-11-18' }
+    ],
+    categories: [
+      { id: 1, name: 'البرمجة والذكاء الاصطناعي', parent: 'رئيسي' },
+      { id: 2, name: 'إدارة الأعمال والاستشارات', parent: 'رئيسي' },
+      { id: 3, name: 'التسويق الرقمي', parent: 'رئيسي' }
+    ],
+    courses: [
+      { id: 101, title: 'احتراف تطوير المنصات التعليمية بالذكاء الاصطناعي', category: 'البرمجة والذكاء الاصطناعي', level: 'متقدم', trainerId: 2, type: 'عن بعد (Zoom)', price: 1200, hours: 24, active: true, zoomLink: '', enrolledIds: [4] },
+      { id: 102, title: 'إدارة المشاريع الاحترافية PMP المكثفة', category: 'إدارة الأعمال والاستشارات', level: 'متوسط', trainerId: 3, type: 'حضوري', price: 1850, hours: 35, active: true, zoomLink: '', enrolledIds: [4] },
+      { id: 103, title: 'أساسيات التسويق الإلكتروني وبناء العلامة', category: 'التسويق الرقمي', level: 'مبتدئ', trainerId: 3, type: 'عن بعد (Zoom)', price: 750, hours: 16, active: false, zoomLink: '', enrolledIds: [] }
+    ],
+    trustedChannels: [], // يضيفها المدير فقط من لوحة التحكم (ممنوع اختراع روابط)
+    payments: [
+      { id: 1, traineeName: 'يوسف خالد', item: 'احتراف تطوير المنصات التعليمية', amount: 1200, method: 'إلكتروني', date: '2026-11-18', status: 'مكتمل' },
+      { id: 2, traineeName: 'يوسف خالد', item: 'إدارة المشاريع الاحترافية PMP', amount: 1850, method: 'نقدي', date: '2026-11-19', status: 'مكتمل' }
+    ],
+    certificates: [{ id: 'DWD-2026-881', traineeId: 4, courseId: 101, issueDate: '2026-11-20' }],
+    consultations: [{ id: 1, traineeId: 4, trainerId: 2, topic: 'استشارة تأسيس منصة تدريب', date: '2026-11-28 08:00 م', status: 'مؤكدة' }],
+    coupons: [{ id: 1, code: 'DAWOOD20', type: 'عام', discount: 20, active: true, uses: 5 }],
+    attendance: [{ id: 1, courseId: 101, traineeName: 'يوسف خالد', date: '2026-11-20', mode: 'عن بعد', status: 'حاضر' }],
+    notes: [{ id: 1, text: 'مراجعة طلبات تفعيل الدورات الجديدة.', date: '2026-11-20' }]
+  };
+}
+
+let db = fs.existsSync(DB_PATH) ? JSON.parse(fs.readFileSync(DB_PATH, 'utf8')) : createSeedDB();
+function saveDB() { fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), 'utf8'); }
+if (!fs.existsSync(DB_PATH)) saveDB();
+
+// ==================== AUTH MIDDLEWARE ====================
+function requireAuth(req, res, next) {
+  const cookies = parseCookies(req);
+  const sid = verifySessionToken(cookies.dawoodak_sid);
+  if (!sid) return res.status(401).json({ ok: false, message: 'انتهت الجلسة أو يجب تسجيل الدخول أولاً.' });
+  const sess = activeSessions.get(sid);
+  const user = db.users.find(u => u.id === sess.userId && u.active);
+  if (!user) return res.status(401).json({ ok: false, message: 'الحساب غير متاح.' });
+  req.user = user;
+  req.sessionId = sid;
+  next();
+}
+function requireAdmin(req, res, next) {
+  if (req.user.role !== 'admin') return res.status(403).json({ ok: false, message: 'هذه الصلاحية لمدير المنصة فقط.' });
+  next();
+}
+function sanitizeUser(u) {
+  const { passHash, ...safe } = u;
+  return safe;
+}
+function getSpecialties() {
+  const set = new Set();
+  db.users.filter(u => u.role === 'trainer' && u.specialty).forEach(t => set.add(t.specialty.trim()));
+  db.categories.forEach(c => { if (c.name) set.add(c.name.trim()); });
+  return Array.from(set);
+}
+
+// ==================== AUTH ROUTES ====================
+app.get('/api/public/overview', (req, res) => {
+  res.json({
+    ok: true,
+    platformName: db.settings.platformName,
+    platformEn: db.settings.platformEn,
+    specialties: getSpecialties(),
+    activeCoursesCount: db.courses.filter(c => c.active).length
+  });
+});
+
+app.post('/api/auth/login', (req, res) => {
+  const identifier = String(req.body.username || '').trim().toLowerCase();
+  const password = String(req.body.password || '');
+  if (!identifier || !password) return res.status(400).json({ ok: false, message: 'أدخل اسم المستخدم وكلمة المرور.' });
+
+  const user = db.users.find(u =>
+    u.username.toLowerCase() === identifier || u.email.toLowerCase() === identifier
+  );
+  if (!user || !verifyPassword(password, user.passHash)) {
+    return res.status(401).json({ ok: false, message: 'اسم المستخدم أو كلمة المرور غير صحيحة.' });
+  }
+  if (!user.active) return res.status(403).json({ ok: false, message: 'الحساب موقوف حالياً من الإدارة.' });
+
+  const sid = crypto.randomBytes(24).toString('hex');
+  activeSessions.set(sid, { userId: user.id, createdAt: Date.now() });
+
+  // Session Cookie بدون Max-Age أو Expires => ينتهي تلقائياً فور إغلاق المتصفح
+  res.setHeader('Set-Cookie', `dawoodak_sid=${encodeURIComponent(signSessionId(sid))}; Path=/; HttpOnly; SameSite=Lax`);
+  res.json({ ok: true, user: sanitizeUser(user) });
+});
+
+app.post('/api/auth/logout', (req, res) => {
+  const cookies = parseCookies(req);
+  const sid = verifySessionToken(cookies.dawoodak_sid);
+  if (sid) activeSessions.delete(sid);
+  res.setHeader('Set-Cookie', 'dawoodak_sid=; Path=/; HttpOnly; Max-Age=0; SameSite=Lax');
+  res.json({ ok: true });
+});
+
+app.get('/api/auth/me', requireAuth, (req, res) => {
+  res.json({ ok: true, user: sanitizeUser(req.user) });
+});
+
+// ==================== PLATFORM DATA ROUTES ====================
+app.get('/api/platform/state', requireAuth, (req, res) => {
+  res.json({
+    ok: true,
+    settings: db.settings,
+    specialties: getSpecialties(),
+    users: db.users.map(sanitizeUser),
+    categories: db.categories,
+    courses: db.courses,
+    trustedChannels: db.trustedChannels,
+    payments: db.payments,
+    certificates: db.certificates,
+    consultations: db.consultations,
+    coupons: db.coupons,
+    attendance: db.attendance,
+    notes: db.notes
+  });
+});
+
+app.post('/api/platform/users', requireAuth, requireAdmin, (req, res) => {
+  const { name, username, email, password, role, phone, specialty } = req.body;
+  if (!name || !username || !email || !password) return res.status(400).json({ ok: false, message: 'جميع الحقول الأساسية مطلوبة.' });
+  if (db.users.some(u => u.username.toLowerCase() === username.toLowerCase() || u.email.toLowerCase() === email.toLowerCase())) {
+    return res.status(409).json({ ok: false, message: 'اسم المستخدم أو البريد مسجل بالفعل.' });
+  }
+  const newUser = {
+    id: Date.now(), name: name.trim(), username: username.trim(), email: email.trim(),
+    passHash: hashPassword(password), role: role || 'trainee',
+    phone: phone || '', specialty: specialty || '', active: true, joined: new Date().toISOString().slice(0, 10), balance: 0
+  };
+  db.users.push(newUser);
+  saveDB();
+  res.json({ ok: true, user: sanitizeUser(newUser) });
+});
+
+app.patch('/api/platform/users/:id/toggle', requireAuth, requireAdmin, (req, res) => {
+  const u = db.users.find(x => x.id === Number(req.params.id));
+  if (!u || u.id === req.user.id) return res.status(400).json({ ok: false, message: 'تعذر تعديل هذا الحساب.' });
+  u.active = !u.active;
+  saveDB();
+  res.json({ ok: true, active: u.active });
+});
+
+app.post('/api/platform/courses', requireAuth, (req, res) => {
+  if (!['admin', 'trainer'].includes(req.user.role)) return res.status(403).json({ ok: false, message: 'غير مصرح.' });
+  const { title, category, level, type, price, hours, zoomLink, trainerId, active } = req.body;
+  if (!title) return res.status(400).json({ ok: false, message: 'أدخل اسم الدورة.' });
+  const course = {
+    id: Date.now(), title: title.trim(), category: category || db.categories[0]?.name || 'عام',
+    level: level || 'متوسط', trainerId: req.user.role === 'admin' ? Number(trainerId || req.user.id) : req.user.id,
+    type: type || 'عن بعد (Zoom)', price: Number(price || 0), hours: Number(hours || 10),
+    zoomLink: zoomLink || '', active: req.user.role === 'admin' ? Boolean(active) : false, enrolledIds: []
+  };
+  db.courses.unshift(course);
+  saveDB();
+  res.json({ ok: true, course });
+});
+
+app.patch('/api/platform/courses/:id/toggle', requireAuth, requireAdmin, (req, res) => {
+  const c = db.courses.find(x => x.id === Number(req.params.id));
+  if (!c) return res.status(404).json({ ok: false, message: 'الدورة غير موجودة.' });
+  c.active = !c.active;
+  saveDB();
+  res.json({ ok: true, active: c.active });
+});
+
+app.post('/api/platform/courses/:id/enroll', requireAuth, (req, res) => {
+  const c = db.courses.find(x => x.id === Number(req.params.id) && x.active);
+  if (!c) return res.status(404).json({ ok: false, message: 'الدورة غير متاحة.' });
+  if (!c.enrolledIds.includes(req.user.id)) {
+    c.enrolledIds.push(req.user.id);
+    db.payments.unshift({ id: Date.now(), traineeName: req.user.name, item: c.title, amount: c.price, method: 'إلكتروني', date: new Date().toISOString().slice(0, 10), status: 'مكتمل' });
+    saveDB();
+  }
+  res.json({ ok: true });
+});
+
+app.post('/api/platform/notes', requireAuth, (req, res) => {
+  const text = String(req.body.text || '').trim();
+  if (!text) return res.status(400).json({ ok: false, message: 'اكتب الملحوظة.' });
+  db.notes.unshift({ id: Date.now(), text, date: new Date().toISOString().slice(0, 10) });
+  saveDB();
+  res.json({ ok: true, notes: db.notes });
+});
+
+// ==================== STAGE 3: YOUTUBE DATA API v3 & TRUSTED CHANNELS ====================
+function parseYouTubeUrl(urlStr) {
+  try {
+    const u = new URL(urlStr.trim());
+    if (!['www.youtube.com', 'youtube.com', 'm.youtube.com', 'youtu.be'].includes(u.hostname)) return null;
+    if (u.hostname === 'youtu.be') return { type: 'video', id: u.pathname.slice(1) };
+    if (u.pathname.startsWith('/channel/')) return { type: 'channel', id: u.pathname.split('/')[2] };
+    if (u.pathname.startsWith('/@')) return { type: 'handle', id: u.pathname.slice(1).split('/')[0] };
+    if (u.searchParams.get('v')) return { type: 'video', id: u.searchParams.get('v') };
+    return null;
+  } catch { return null; }
+}
+
+app.get('/api/youtube/channels', requireAuth, (req, res) => {
+  res.json({ ok: true, channels: db.trustedChannels, hasKey: Boolean(process.env.YOUTUBE_API_KEY) });
+});
+
+app.post('/api/youtube/channels', requireAuth, requireAdmin, async (req, res) => {
+  const { title, url, specialty } = req.body;
+  const parsed = parseYouTubeUrl(url || '');
+  if (!parsed) return res.status(400).json({ ok: false, message: 'رابط يوتيوب غير صالح. استخدم رابط قناة أو فيديو يوتيوب صحيح.' });
+
+  let channelId = parsed.type === 'channel' ? parsed.id : '';
+  let resolvedTitle = String(title || '').trim();
+  const apiKey = process.env.YOUTUBE_API_KEY;
+
+  if (apiKey && parsed.type === 'handle') {
+    const r = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet&forHandle=${encodeURIComponent(parsed.id)}&key=${apiKey}`);
+    const d = await r.json();
+    if (d.items?.[0]) {
+      channelId = d.items[0].id;
+      if (!resolvedTitle) resolvedTitle = d.items[0].snippet.title;
+    }
+  } else if (apiKey && parsed.type === 'video') {
+    const r = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${encodeURIComponent(parsed.id)}&key=${apiKey}`);
+    const d = await r.json();
+    if (d.items?.[0]) {
+      channelId = d.items[0].snippet.channelId;
+      if (!resolvedTitle) resolvedTitle = d.items[0].snippet.title;
+    }
+  }
+
+  const item = {
+    id: Date.now(), title: resolvedTitle || 'قناة / فيديو مدرب موثوق',
+    url: url.trim(), type: parsed.type, refId: parsed.id, channelId, specialty: specialty || 'عام'
+  };
+  db.trustedChannels.unshift(item);
+  saveDB();
+  res.json({ ok: true, item });
+});
+
+app.delete('/api/youtube/channels/:id', requireAuth, requireAdmin, (req, res) => {
+  db.trustedChannels = db.trustedChannels.filter(c => c.id !== Number(req.params.id));
+  saveDB();
+  res.json({ ok: true });
+});
+
+app.get('/api/youtube/videos', requireAuth, async (req, res) => {
+  const apiKey = process.env.YOUTUBE_API_KEY;
+  if (!apiKey) {
+    return res.status(400).json({
+      ok: false, missingKey: 'YOUTUBE_API_KEY',
+      message: 'مفتاح YouTube Data API v3 غير مضاف في السيرفر (.env).'
+    });
+  }
+  const specialty = String(req.query.specialty || '').trim();
+  const query = String(req.query.q || '').trim();
+  const channelId = String(req.query.channelId || '').trim();
+
+  try {
+    const params = new URLSearchParams({
+      part: 'snippet', type: 'video', maxResults: '12',
+      videoEmbeddable: 'true', relevanceLanguage: 'ar', key: apiKey
+    });
+    if (channelId) params.set('channelId', channelId);
+    const searchTerms = [specialty, query].filter(Boolean).join(' ') || 'دورات تدريبية عربية';
+    params.set('q', searchTerms);
+
+    const r = await fetch(`https://www.googleapis.com/youtube/v3/search?${params.toString()}`);
+    const data = await r.json();
+    if (!r.ok) {
+      return res.status(r.status).json({ ok: false, message: data.error?.message || 'تعذر جلب الفيديوهات من يوتيوب.' });
+    }
+    const videos = (data.items || []).map(item => ({
+      videoId: item.id.videoId,
+      title: item.snippet.title,
+      description: item.snippet.description,
+      channelTitle: item.snippet.channelTitle,
+      channelId: item.snippet.channelId,
+      thumbnail: item.snippet.thumbnails?.high?.url || item.snippet.thumbnails?.medium?.url,
+      publishedAt: item.snippet.publishedAt
+    }));
+    res.json({ ok: true, videos });
+  } catch (err) {
+    res.status(500).json({ ok: false, message: 'خطأ في الاتصال بخدمة يوتيوب: ' + err.message });
+  }
+});
+
+// ==================== MULTER UPLOAD (VALIDATED) ====================
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 25 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const allowed = ['application/pdf', 'text/plain', 'video/mp4', 'audio/mpeg', 'audio/mp3', 'audio/wav'];
+    if (allowed.includes(file.mimetype)) cb(null, true);
+    else cb(new Error('نوع الملف غير مدعوم. يُسمح بملفات PDF أو النصوص أو الفيديو/الصوت فقط.'));
+  }
+});
+
+async function callGemini(parts, jsonMode = false, model = GEMINI_TEXT_MODEL) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    const err = new Error('مفتاح GEMINI_API_KEY غير مضاف في السيرفر (.env).');
+    err.missingKey = 'GEMINI_API_KEY';
+    throw err;
+  }
+  const body = { contents: [{ role: 'user', parts }] };
+  if (jsonMode) body.generationConfig = { responseMimeType: 'application/json' };
+
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  });
+  const data = await r.json();
+  if (!r.ok) {
+    const err = new Error(data.error?.message || 'فشل الاتصال بـ Gemini API.');
+    err.status = r.status;
+    throw err;
+  }
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+}
+
+// ==================== STAGE 4: VIDEO TO PDF SUMMARY ====================
+app.post('/api/ai/summarize-video', requireAuth, upload.single('file'), async (req, res) => {
+  try {
+    const videoUrl = String(req.body.videoUrl || '').trim();
+    const fallbackText = String(req.body.fallbackText || '').trim();
+    const promptInstruction = `أنت خبير تعليمي. لخّص المحتوى التالي باللغة العربية الفصحى الواضحة وأعد النتيجة بصيغة JSON فقط بهذا الهيكل الدقيق:
+{
+  "title": "عنوان مناسب ومباشر",
+  "introduction": "مقدمة موجزة للموضوع",
+  "mainPoints": ["نقطة رئيسية 1", "نقطة رئيسية 2"],
+  "briefExplanation": "شرح مختصر ومنظم للأفكار الأساسية",
+  "conclusion": "خلاصة وتوصيات عملية"
+}
+تحذير صارم: لا تؤلف أي معلومة غير موجودة في المصدر. إذا كان الفيديو غير متاح أو خاص أو لا يمكن قراءته، أعد JSON فيه {"error": "UNREADABLE"} فقط.`;
+
+    let parts = [];
+    if (req.file) {
+      if (req.file.mimetype === 'text/plain') {
+        parts = [{ text: `${promptInstruction}\n\nالنص:\n${req.file.buffer.toString('utf8')}` }];
+      } else {
+        parts = [
+          { inline_data: { mime_type: req.file.mimetype, data: req.file.buffer.toString('base64') } },
+          { text: promptInstruction }
+        ];
+      }
+    } else if (fallbackText) {
+      parts = [{ text: `${promptInstruction}\n\nنص الفيديو:\n${fallbackText}` }];
+    } else if (videoUrl) {
+      const parsed = parseYouTubeUrl(videoUrl);
+      if (!parsed || parsed.type !== 'video') {
+        return res.status(400).json({ ok: false, canFallback: true, message: 'يرجى إدخال رابط فيديو يوتيوب عام صحيح.' });
+      }
+      parts = [
+        { file_data: { file_uri: videoUrl } },
+        { text: promptInstruction }
+      ];
+    } else {
+      return res.status(400).json({ ok: false, message: 'أدخل رابط الفيديو أو ارفع ملفاً أو الصق النص.' });
+    }
+
+    const raw = await callGemini(parts, true);
+    const parsedJson = JSON.parse(raw);
+    if (parsedJson.error === 'UNREADABLE') {
+      return res.status(422).json({
+        ok: false, canFallback: true,
+        message: 'هذا الفيديو خاص أو غير متاح للقراءة المباشرة. يمكنك لصق نص الفيديو أو رفع الملف للمتابعة.'
+      });
+    }
+    res.json({ ok: true, summary: parsedJson });
+  } catch (err) {
+    const status = err.missingKey ? 400 : 422;
+    res.status(status).json({
+      ok: false, missingKey: err.missingKey, canFallback: !err.missingKey,
+      message: err.missingKey ? err.message : 'تعذر قراءة الفيديو (قد يكون خاصاً أو محمياً). يمكنك لصق النص أو رفع الملف يدوياً.'
+    });
+  }
+});
+
+// ==================== STAGE 5: PDF TO WORD (.DOCX) WITH CHUNKING & RTL ====================
+app.post('/api/ai/pdf-to-word', requireAuth, upload.single('pdf'), async (req, res) => {
+  try {
+    if (!req.file || req.file.mimetype !== 'application/pdf') {
+      return res.status(400).json({ ok: false, message: 'يرجى رفع ملف PDF صحيح (الحد الأقصى 25 ميجابايت).' });
+    }
+
+    const srcDoc = await PDFDocument.load(req.file.buffer);
+    const totalPages = srcDoc.getPageCount();
+    const CHUNK_SIZE = 4; // تقسيم الملفات الكبيرة لأجزاء حتى لا يضيع محتوى
+    const allBlocks = [];
+
+    for (let start = 0; start < totalPages; start += CHUNK_SIZE) {
+      const end = Math.min(start + CHUNK_SIZE, totalPages);
+      const chunkDoc = await PDFDocument.create();
+      const pageIndices = Array.from({ length: end - start }, (_, i) => start + i);
+      const copied = await chunkDoc.copyPages(srcDoc, pageIndices);
+      copied.forEach(p => chunkDoc.addPage(p));
+      const chunkBase64 = Buffer.from(await chunkDoc.save()).toString('base64');
+
+      const extractPrompt = `استخرج كامل المحتوى النصي من صفحات الـ PDF المرفقة (صفحة ${start + 1} إلى ${end}) بدقة حرفية كاملة بدون أي تلخيص أو حذف أو تغيير في الصياغة، حتى لو كانت الصفحات ممسوحة ضوئياً (OCR).
+أعد النتيجة بصيغة JSON فقط بهذا الهيكل:
+{
+  "blocks": [
+    { "type": "heading1", "text": "..." },
+    { "type": "heading2", "text": "..." },
+    { "type": "paragraph", "text": "..." },
+    { "type": "list", "items": ["...", "..."] },
+    { "type": "table", "rows": [["عمود 1", "عمود 2"], ["بيان", "قيمة"]] }
+  ]
+}`;
+      const raw = await callGemini([
+        { inline_data: { mime_type: 'application/pdf', data: chunkBase64 } },
+        { text: extractPrompt }
+      ], true);
+
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.blocks)) allBlocks.push(...parsed.blocks);
+    }
+
+    const docChildren = [];
+    for (const b of allBlocks) {
+      if (b.type === 'heading1' || b.type === 'heading2') {
+        docChildren.push(new Paragraph({
+          bidirectional: true,
+          alignment: AlignmentType.START,
+          spacing: { before: 240, after: 120 },
+          children: [new TextRun({
+            text: String(b.text || ''), rightToLeft: true, bold: true,
+            size: b.type === 'heading1' ? 32 : 26, color: '0F172A',
+            font: { name: 'Cairo', cs: 'Cairo', ascii: 'Cairo', hAnsi: 'Cairo' }
+          })]
+        }));
+      } else if (b.type === 'list' && Array.isArray(b.items)) {
+        b.items.forEach(item => {
+          docChildren.push(new Paragraph({
+            bidirectional: true,
+            alignment: AlignmentType.START,
+            spacing: { after: 80 },
+            children: [new TextRun({
+              text: `• ${String(item || '')}`, rightToLeft: true, size: 24,
+              font: { name: 'Cairo', cs: 'Cairo', ascii: 'Cairo', hAnsi: 'Cairo' }
+            })]
+          }));
+        });
+      } else if (b.type === 'table' && Array.isArray(b.rows) && b.rows.length) {
+        docChildren.push(new Table({
+          visuallyRightToLeft: true,
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: b.rows.map((row, rIdx) => new TableRow({
+            children: (Array.isArray(row) ? row : [row]).map(cell => new TableCell({
+              shading: rIdx === 0 ? { fill: '0F172A' } : undefined,
+              children: [new Paragraph({
+                bidirectional: true,
+                alignment: AlignmentType.START,
+                children: [new TextRun({
+                  text: String(cell ?? ''), rightToLeft: true, bold: rIdx === 0,
+                  color: rIdx === 0 ? 'FFFFFF' : '0F172A', size: 22,
+                  font: { name: 'Cairo', cs: 'Cairo', ascii: 'Cairo', hAnsi: 'Cairo' }
+                })]
+              })]
+            }))
+          }))
+        }));
+        docChildren.push(new Paragraph({ bidirectional: true, spacing: { after: 140 }, children: [] }));
+      } else if (b.text) {
+        docChildren.push(new Paragraph({
+          bidirectional: true,
+          alignment: AlignmentType.START,
+          spacing: { after: 140 },
+          children: [new TextRun({
+            text: String(b.text), rightToLeft: true, size: 24,
+            font: { name: 'Cairo', cs: 'Cairo', ascii: 'Cairo', hAnsi: 'Cairo' }
+          })]
+        }));
+      }
+    }
+
+    const wordDoc = new Document({
+      sections: [{ properties: { bidi: true }, children: docChildren }]
+    });
+    const buffer = await Packer.toBuffer(wordDoc);
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    res.setHeader('Content-Disposition', 'attachment; filename="dawoodak-converted.docx"');
+    res.send(buffer);
+  } catch (err) {
+    res.status(err.missingKey ? 400 : 500).json({ ok: false, missingKey: err.missingKey, message: err.message });
+  }
+});
+
+// ==================== STAGE 6: AI PRESENTATION MAKER (.PPTX) ====================
+const PPT_TEMPLATES = {
+  royal_navy: { name: 'كحلي وبنفسجي فاخر', bg: '0F172A', card: '1E293B', accent: '7C3AED', secondary: '0D9488', text: 'F8FAFC', muted: 'CBD5E1' },
+  modern_teal: { name: 'تركواز وأبيض عصري', bg: 'F8FAFC', card: 'FFFFFF', accent: '0D9488', secondary: '4F46E5', text: '0F172A', muted: '475569' },
+  purple_academic: { name: 'بنفسجي أكاديمي', bg: 'F5F3FF', card: 'FFFFFF', accent: '6D28D9', secondary: '0284C7', text: '1E1B4B', muted: '4C1D95' },
+  dark_aurora: { name: 'ليلي احترافي', bg: '090D16', card: '131C31', accent: '14B8A6', secondary: '8B5CF6', text: 'F1F5F9', muted: '94A3B8' }
+};
+
+async function tryGenerateSlideImage(imagePrompt) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey || !imagePrompt) return null;
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_IMAGE_MODEL}:generateContent?key=${apiKey}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: `Clean modern flat vector educational illustration without any text inside the image: ${imagePrompt}` }] }],
+        generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
+      })
+    });
+    if (!r.ok) return null;
+    const data = await r.json();
+    const imgPart = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
+    if (!imgPart) return null;
+    return `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
+  } catch {
+    return null;
+  }
+}
+
+app.post('/api/ai/generate-slides', requireAuth, upload.single('pdf'), async (req, res) => {
+  try {
+    const textInput = String(req.body.text || '').trim();
+    const slideCount = Math.min(Math.max(Number(req.body.slideCount || 7), 4), 15);
+    const language = String(req.body.language || 'العربية');
+    const audience = String(req.body.audience || 'المتدربين');
+    const templateId = String(req.body.template || 'royal_navy');
+
+    if (!textInput && !req.file) return res.status(400).json({ ok: false, message: 'أدخل نصاً أو ارفع ملف PDF لإنشاء العرض.' });
+
+    const sysPrompt = `صمم عرضاً تقديمياً احترافياً من ${slideCount} شريحة باللغة (${language}) موجهاً لـ (${audience}).
+أعد JSON فقط يحتوي مصفوفة "slides". يجب تنويع التخطيطات (layout) بين:
+"cover" (الأولى فقط), "two_column", "infographic", "timeline", "comparison", "big_numbers", "conclusion" (الأخيرة).
+اجعل النصوص مركزة وقصيرة حتى لا تخرج عن حدود الشريحة (العنوان <= 8 كلمات، كل نقطة <= 14 كلمة، بحد أقصى 4 نقاط).
+الهيكل:
+{
+  "slides": [
+    {
+      "title": "عنوان الشريحة",
+      "layout": "cover | two_column | infographic | timeline | comparison | big_numbers | conclusion",
+      "bullets": ["نقطة 1", "نقطة 2", "نقطة 3"],
+      "metrics": [{"value": "85%", "label": "وصف قصير"}],
+      "imagePrompt": "وصف إنجليزي موجز لصورة توضيحية بدون نص",
+      "speakerNotes": "ملاحظات المتحدث التفصيلية"
+    }
+  ]
+}`;
+
+    const parts = req.file
+      ? [{ inline_data: { mime_type: 'application/pdf', data: req.file.buffer.toString('base64') } }, { text: sysPrompt }]
+      : [{ text: `${sysPrompt}\n\nالمحتوى المصدري:\n${textInput}` }];
+
+    const raw = await callGemini(parts, true);
+    const parsed = JSON.parse(raw);
+    const slides = Array.isArray(parsed.slides) ? parsed.slides : [];
+
+    // توليد صور لأول شريحتين/ثلاثة رئيسية لتسريع الاستجابة مع fallback تلقائي للأشكال
+    for (let i = 0; i < Math.min(slides.length, 3); i++) {
+      if (slides[i].layout === 'cover' || slides[i].layout === 'infographic') {
+        slides[i].imageDataUrl = await tryGenerateSlideImage(slides[i].imagePrompt);
+      }
+    }
+
+    res.json({ ok: true, template: PPT_TEMPLATES[templateId] || PPT_TEMPLATES.royal_navy, templateId, slides });
+  } catch (err) {
+    res.status(err.missingKey ? 400 : 500).json({ ok: false, missingKey: err.missingKey, message: err.message });
+  }
+});
+
+app.post('/api/ai/regenerate-slide', requireAuth, async (req, res) => {
+  try {
+    const { slide, language, audience } = req.body;
+    const prompt = `أعد صياغة وتحسين هذه الشريحة باللغة (${language || 'العربية'}) للجمهور (${audience || 'المتدربين'}) مع الحفاظ على الإيجاز:
+الشريحة الحالية: ${JSON.stringify(slide)}
+أعد JSON لشريحة واحدة فقط بنفس الحقول (title, layout, bullets, metrics, imagePrompt, speakerNotes).`;
+    const raw = await callGemini([{ text: prompt }], true);
+    const newSlide = JSON.parse(raw);
+    if (newSlide.layout === 'cover' || newSlide.layout === 'infographic') {
+      newSlide.imageDataUrl = await tryGenerateSlideImage(newSlide.imagePrompt);
+    }
+    res.json({ ok: true, slide: newSlide });
+  } catch (err) {
+    res.status(err.missingKey ? 400 : 500).json({ ok: false, missingKey: err.missingKey, message: err.message });
+  }
+});
+
+app.post('/api/ai/export-pptx', requireAuth, async (req, res) => {
+  try {
+    const { slides, templateId, title } = req.body;
+    if (!Array.isArray(slides) || !slides.length) return res.status(400).json({ ok: false, message: 'لا توجد شرائح للتصدير.' });
+
+    const tpl = PPT_TEMPLATES[templateId] || PPT_TEMPLATES.royal_navy;
+    const pptx = new PptxGenJS();
+    pptx.layout = 'LAYOUT_16x9'; // 10 x 5.625 inches
+    pptx.rtlMode = true;
+    pptx.title = String(title || 'عرض داوودك التقديمي');
+    pptx.theme = { headFontFace: 'Cairo', bodyFontFace: 'Cairo', lang: 'ar-EG' };
+
+    const clamp = (s, max = 110) => {
+      const str = String(s || '').trim();
+      return str.length > max ? str.slice(0, max - 1) + '…' : str;
+    };
+
+    for (const sData of slides) {
+      const slide = pptx.addSlide();
+      slide.background = { color: tpl.bg };
+      if (sData.speakerNotes) slide.addNotes(String(sData.speakerNotes));
+
+      const bullets = (sData.bullets || []).slice(0, 4).map(b => clamp(b, 95));
+      const layout = sData.layout || 'two_column';
+
+      if (layout === 'cover' || layout === 'conclusion') {
+        slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 0.22, fill: { color: tpl.accent } });
+        slide.addShape(pptx.ShapeType.roundRect, { x: 0.8, y: 0.9, w: 8.4, h: 3.8, rectRadius: 0.18, fill: { color: tpl.card }, line: { color: tpl.accent, pt: 1.5 } });
+        slide.addText(clamp(sData.title, 70), {
+          x: 1.1, y: 1.35, w: 7.8, h: 1.3, fontFace: 'Cairo', fontSize: 30, bold: true,
+          color: tpl.text, align: 'center', valign: 'middle', rtlMode: true, fit: 'shrink'
+        });
+        if (bullets.length) {
+          slide.addText(bullets.join('\n'), {
+            x: 1.2, y: 2.75, w: 7.6, h: 1.65, fontFace: 'Cairo', fontSize: 16,
+            color: tpl.muted, align: 'center', valign: 'top', rtlMode: true, fit: 'shrink'
+          });
+        }
+        if (sData.imageDataUrl) {
+          slide.addImage({ data: sData.imageDataUrl, x: 0.9, y: 1.0, w: 1.6, h: 1.2, sizing: { type: 'contain', w: 1.6, h: 1.2 } });
+        }
+        continue;
+      }
+
+      // Header bar for content slides
+      slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 0.95, fill: { color: tpl.card } });
+      slide.addShape(pptx.ShapeType.rect, { x: 9.75, y: 0.15, w: 0.12, h: 0.65, fill: { color: tpl.accent } });
+      slide.addText(clamp(sData.title, 65), {
+        x: 0.5, y: 0.12, w: 9.1, h: 0.72, fontFace: 'Cairo', fontSize: 22, bold: true,
+        color: tpl.text, align: 'right', valign: 'middle', rtlMode: true, fit: 'shrink'
+      });
+
+      if (layout === 'big_numbers') {
+        const metrics = (sData.metrics && sData.metrics.length ? sData.metrics : bullets.map((b, i) => ({ value: `${(i + 1) * 25}%`, label: b }))).slice(0, 3);
+        const w = 2.8, gap = 0.35;
+        metrics.forEach((m, idx) => {
+          const x = 9.5 - (idx + 1) * w - idx * gap;
+          slide.addShape(pptx.ShapeType.roundRect, { x, y: 1.45, w, h: 3.3, rectRadius: 0.15, fill: { color: tpl.card }, line: { color: tpl.secondary, pt: 1.5 } });
+          slide.addText(clamp(m.value, 14), { x: x + 0.15, y: 1.75, w: w - 0.3, h: 1.0, fontFace: 'Cairo', fontSize: 34, bold: true, color: tpl.accent, align: 'center', rtlMode: true, fit: 'shrink' });
+          slide.addText(clamp(m.label, 75), { x: x + 0.18, y: 2.9, w: w - 0.36, h: 1.5, fontFace: 'Cairo', fontSize: 14, color: tpl.text, align: 'center', rtlMode: true, fit: 'shrink' });
+        });
+      } else if (layout === 'timeline') {
+        slide.addShape(pptx.ShapeType.line, { x: 0.8, y: 2.2, w: 8.4, h: 0, line: { color: tpl.accent, pt: 3 } });
+        const steps = bullets.slice(0, 4);
+        const stepW = 2.0, gap = 0.25;
+        steps.forEach((st, idx) => {
+          const x = 9.3 - (idx + 1) * stepW - idx * gap;
+          slide.addShape(pptx.ShapeType.ellipse, { x: x + 0.75, y: 1.95, w: 0.5, h: 0.5, fill: { color: tpl.accent } });
+          slide.addText(String(idx + 1), { x: x + 0.75, y: 1.95, w: 0.5, h: 0.5, fontFace: 'Cairo', fontSize: 14, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle' });
+          slide.addShape(pptx.ShapeType.roundRect, { x, y: 2.65, w: stepW, h: 2.25, rectRadius: 0.12, fill: { color: tpl.card }, line: { color: tpl.secondary, pt: 1 } });
+          slide.addText(st, { x: x + 0.1, y: 2.8, w: stepW - 0.2, h: 1.95, fontFace: 'Cairo', fontSize: 13, color: tpl.text, align: 'right', valign: 'top', rtlMode: true, fit: 'shrink' });
+        });
+      } else if (layout === 'comparison' || layout === 'two_column') {
+        const half = Math.ceil(bullets.length / 2);
+        const rightCol = bullets.slice(0, half);
+        const leftCol = bullets.slice(half);
+        slide.addShape(pptx.ShapeType.roundRect, { x: 5.15, y: 1.3, w: 4.35, h: 3.75, rectRadius: 0.14, fill: { color: tpl.card }, line: { color: tpl.accent, pt: 1.2 } });
+        slide.addShape(pptx.ShapeType.roundRect, { x: 0.5, y: 1.3, w: 4.35, h: 3.75, rectRadius: 0.14, fill: { color: tpl.card }, line: { color: tpl.secondary, pt: 1.2 } });
+        slide.addText(rightCol.map(x => `◆ ${x}`).join('\n\n'), { x: 5.35, y: 1.55, w: 3.95, h: 3.25, fontFace: 'Cairo', fontSize: 15, color: tpl.text, align: 'right', valign: 'top', rtlMode: true, fit: 'shrink' });
+        slide.addText((leftCol.length ? leftCol : ['نقاط مكملة للموضوع']).map(x => `◆ ${x}`).join('\n\n'), { x: 0.7, y: 1.55, w: 3.95, h: 3.25, fontFace: 'Cairo', fontSize: 15, color: tpl.text, align: 'right', valign: 'top', rtlMode: true, fit: 'shrink' });
+      } else {
+        // infographic
+        if (sData.imageDataUrl) {
+          slide.addImage({ data: sData.imageDataUrl, x: 0.5, y: 1.35, w: 3.6, h: 3.6, sizing: { type: 'contain', w: 3.6, h: 3.6 } });
+        } else {
+          slide.addShape(pptx.ShapeType.roundRect, { x: 0.5, y: 1.35, w: 3.6, h: 3.6, rectRadius: 0.2, fill: { color: tpl.card }, line: { color: tpl.secondary, pt: 1.5 } });
+          slide.addShape(pptx.ShapeType.ellipse, { x: 1.55, y: 2.35, w: 1.5, h: 1.5, fill: { color: tpl.accent } });
+        }
+        bullets.forEach((b, idx) => {
+          const y = 1.3 + idx * 0.95;
+          slide.addShape(pptx.ShapeType.roundRect, { x: 4.4, y, w: 5.1, h: 0.8, rectRadius: 0.1, fill: { color: tpl.card }, line: { color: tpl.accent, pt: 1 } });
+          slide.addText(`${idx + 1}. ${b}`, { x: 4.55, y: y + 0.05, w: 4.8, h: 0.7, fontFace: 'Cairo', fontSize: 14, color: tpl.text, align: 'right', valign: 'middle', rtlMode: true, fit: 'shrink' });
+        });
+      }
+    }
+
+    const pptxBuf = await pptx.write({ outputType: 'nodebuffer' });
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
+    res.setHeader('Content-Disposition', 'attachment; filename="dawoodak-presentation.pptx"');
+    res.send(pptxBuf);
+  } catch (err) {
+    res.status(500).json({ ok: false, message: 'فشل تصدير العرض التقديمي: ' + err.message });
+  }
+});
+
+app.listen(PORT, () => {
+  console.log(`Dawoodak Platform running on http://localhost:${PORT}`);
+});
+```
